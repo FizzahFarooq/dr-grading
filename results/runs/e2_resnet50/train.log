@@ -1,0 +1,13 @@
+16:27:59 | INFO | run e2_resnet50 | device cuda | amp True | task regression
+16:27:59 | INFO | train 2567 | val 548 | class weights (train only) [0.4880000054836273, 1.090000033378601, 0.6610000133514404, 1.5729999542236328, 1.187000036239624]
+16:28:07 | INFO | [epoch 1] trainable: all (23,510,082 / 23,510,082 params)
+16:28:07 | INFO | parameters: total 23,510,082 | trainable at start 23,510,082
+16:28:42 | INFO | epoch 1 | trainable all | train_loss 0.6724 | val_loss 0.3432 | train_qwk 0.3660 | val_qwk 0.7391 | val_accuracy 0.4872 | lr_head 0.0010 | epoch_seconds 35.2000
+16:29:16 | INFO | epoch 2 | trainable all | train_loss 0.3773 | val_loss 0.4033 | train_qwk 0.7475 | val_qwk 0.7404 | val_accuracy 0.6460 | lr_head 0.0010 | epoch_seconds 33.3000
+16:29:49 | INFO | epoch 3 | trainable all | train_loss 0.3037 | val_loss 0.2048 | train_qwk 0.8038 | val_qwk 0.8570 | val_accuracy 0.6752 | lr_head 0.0009 | epoch_seconds 32.7000
+16:30:22 | INFO | epoch 4 | trainable all | train_loss 0.2654 | val_loss 0.2068 | train_qwk 0.8354 | val_qwk 0.8773 | val_accuracy 0.7226 | lr_head 0.0008 | epoch_seconds 33.2000
+16:30:55 | INFO | epoch 5 | trainable all | train_loss 0.2618 | val_loss 0.2355 | train_qwk 0.8298 | val_qwk 0.8584 | val_accuracy 0.7536 | lr_head 0.0006 | epoch_seconds 32.7000
+16:31:28 | INFO | epoch 6 | trainable all | train_loss 0.2623 | val_loss 0.2016 | train_qwk 0.8334 | val_qwk 0.8692 | val_accuracy 0.6697 | lr_head 0.0004 | epoch_seconds 32.9000
+16:32:01 | INFO | epoch 7 | trainable all | train_loss 0.2320 | val_loss 0.1935 | train_qwk 0.8566 | val_qwk 0.8737 | val_accuracy 0.6843 | lr_head 0.0003 | epoch_seconds 33.0000
+16:32:01 | INFO | early stopping at epoch 7 (best epoch 4)
+16:32:05 | INFO | val: QWK 0.8791 | acc 0.7226 | referable AUC 0.9764 | best epoch 4 | 3.9 min

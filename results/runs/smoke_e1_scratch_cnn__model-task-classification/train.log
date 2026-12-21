@@ -1,0 +1,6 @@
+15:49:02 | INFO | run smoke_e1_scratch_cnn__model-task-classification | device cpu | amp False | task classification
+15:49:02 | INFO | train 64 | val 32 | class weights (train only) [0.9919999837875366, 0.9919999837875366, 0.9919999837875366, 1.031999945640564, 0.9919999837875366]
+15:49:02 | INFO | [epoch 1] trainable: all (1,174,502 / 1,174,502 params)
+15:49:03 | INFO | parameters: total 1,174,502 | trainable at start 1,174,502
+15:50:05 | INFO | epoch 1 | trainable all | train_loss 1.7478 | val_loss 1.6460 | train_qwk -0.0617 | val_qwk 0.0000 | val_accuracy 0.2188 | lr_head 0.0010 | epoch_seconds 61.5000
+15:50:15 | INFO | val: QWK 0.0000 | acc 0.2188 | referable AUC 0.6667 | best epoch 1 | 1.0 min

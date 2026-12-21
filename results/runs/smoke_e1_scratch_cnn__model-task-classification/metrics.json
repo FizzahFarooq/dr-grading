@@ -1,0 +1,100 @@
+{
+  "experiment": "E1",
+  "run": "smoke_e1_scratch_cnn__model-task-classification",
+  "model": "scratch_cnn",
+  "task": "classification",
+  "strategy": "full",
+  "lr_schedule": "cosine",
+  "dropout": 0.3,
+  "ben_graham": true,
+  "parameters": {
+    "total": 1174502,
+    "trainable": 1174502
+  },
+  "train_seconds": 61.5,
+  "epochs_run": 1,
+  "best_epoch": 1,
+  "stopped_early": false,
+  "eval_split": "val",
+  "n_train": 64,
+  "gem_p": 2.9959800243377686,
+  "val": {
+    "n": 32,
+    "qwk": 0.0,
+    "accuracy": 0.21875,
+    "macro_f1": 0.07179487179487179,
+    "per_class": {
+      "No DR": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      },
+      "Mild": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      },
+      "Moderate": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      },
+      "Severe": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 4
+      },
+      "Prolif.": {
+        "precision": 0.21875,
+        "recall": 1.0,
+        "support": 7
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        4
+      ],
+      [
+        0,
+        0,
+        0,
+        0,
+        7
+      ]
+    ],
+    "referable": {
+      "sensitivity": 1.0,
+      "specificity": 0.0,
+      "auc": 0.6666666666666666,
+      "tp": 18,
+      "fn": 0,
+      "tn": 0,
+      "fp": 14
+    }
+  }
+}

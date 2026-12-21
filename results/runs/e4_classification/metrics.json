@@ -1,0 +1,101 @@
+{
+  "experiment": "E4",
+  "run": "e4_classification",
+  "baseline_run": "e2_efficientnet_b3",
+  "model": "efficientnet_b3",
+  "task": "classification",
+  "strategy": "full",
+  "lr_schedule": "cosine",
+  "dropout": 0.3,
+  "ben_graham": true,
+  "parameters": {
+    "total": 10703918,
+    "trainable": 10703918
+  },
+  "train_seconds": 461.3,
+  "epochs_run": 8,
+  "best_epoch": 5,
+  "stopped_early": true,
+  "eval_split": "val",
+  "n_train": 2567,
+  "gem_p": 2.7599527835845947,
+  "val": {
+    "n": 548,
+    "qwk": 0.9081134684069325,
+    "accuracy": 0.843065693430657,
+    "macro_f1": 0.701364761697334,
+    "per_class": {
+      "No DR": {
+        "precision": 0.9925373134328358,
+        "recall": 0.9925373134328358,
+        "support": 268
+      },
+      "Mild": {
+        "precision": 0.7619047619047619,
+        "recall": 0.6037735849056604,
+        "support": 53
+      },
+      "Moderate": {
+        "precision": 0.7590361445783133,
+        "recall": 0.8129032258064516,
+        "support": 155
+      },
+      "Severe": {
+        "precision": 0.4444444444444444,
+        "recall": 0.4444444444444444,
+        "support": 36
+      },
+      "Prolif.": {
+        "precision": 0.6111111111111112,
+        "recall": 0.6111111111111112,
+        "support": 36
+      }
+    },
+    "confusion_matrix": [
+      [
+        266,
+        2,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        32,
+        18,
+        0,
+        2
+      ],
+      [
+        1,
+        6,
+        126,
+        15,
+        7
+      ],
+      [
+        0,
+        0,
+        15,
+        16,
+        5
+      ],
+      [
+        0,
+        2,
+        7,
+        5,
+        22
+      ]
+    ],
+    "referable": {
+      "sensitivity": 0.960352422907489,
+      "specificity": 0.9376947040498442,
+      "auc": 0.9827631163626882,
+      "tp": 218,
+      "fn": 9,
+      "tn": 301,
+      "fp": 20
+    }
+  }
+}

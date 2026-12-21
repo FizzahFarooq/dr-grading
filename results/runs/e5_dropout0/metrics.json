@@ -1,0 +1,118 @@
+{
+  "experiment": "E5",
+  "run": "e5_dropout0",
+  "baseline_run": "e2_efficientnet_b3",
+  "model": "efficientnet_b3",
+  "task": "regression",
+  "strategy": "full",
+  "lr_schedule": "cosine",
+  "dropout": 0.0,
+  "ben_graham": true,
+  "parameters": {
+    "total": 10697770,
+    "trainable": 10697770
+  },
+  "train_seconds": 383.6,
+  "epochs_run": 9,
+  "best_epoch": 6,
+  "stopped_early": true,
+  "eval_split": "val",
+  "n_train": 2567,
+  "gem_p": 2.8400158882141113,
+  "thresholds": {
+    "default": [
+      0.5,
+      1.5,
+      2.5,
+      3.5
+    ],
+    "optimised": [
+      0.5143789786845445,
+      1.547787814959884,
+      2.5377343725413084,
+      3.5095193944871426
+    ]
+  },
+  "val_qwk_default_cuts": 0.9061546103495518,
+  "val_qwk_optimised_crossfit": 0.9067148112767334,
+  "val_qwk_optimised_in_sample": 0.9092973192526401,
+  "val": {
+    "n": 548,
+    "qwk": 0.9061546103495518,
+    "accuracy": 0.7645985401459854,
+    "macro_f1": 0.6154474839470917,
+    "per_class": {
+      "No DR": {
+        "precision": 0.9961832061068703,
+        "recall": 0.9738805970149254,
+        "support": 268
+      },
+      "Mild": {
+        "precision": 0.6304347826086957,
+        "recall": 0.5471698113207547,
+        "support": 53
+      },
+      "Moderate": {
+        "precision": 0.7563025210084033,
+        "recall": 0.5806451612903226,
+        "support": 155
+      },
+      "Severe": {
+        "precision": 0.2549019607843137,
+        "recall": 0.7222222222222222,
+        "support": 36
+      },
+      "Prolif.": {
+        "precision": 0.6842105263157895,
+        "recall": 0.3611111111111111,
+        "support": 36
+      }
+    },
+    "confusion_matrix": [
+      [
+        261,
+        7,
+        0,
+        0,
+        0
+      ],
+      [
+        1,
+        29,
+        19,
+        2,
+        2
+      ],
+      [
+        0,
+        9,
+        90,
+        56,
+        0
+      ],
+      [
+        0,
+        0,
+        6,
+        26,
+        4
+      ],
+      [
+        0,
+        1,
+        4,
+        18,
+        13
+      ]
+    ],
+    "referable": {
+      "sensitivity": 0.9559471365638766,
+      "specificity": 0.9283489096573209,
+      "auc": 0.979551786130896,
+      "tp": 217,
+      "fn": 10,
+      "tn": 298,
+      "fp": 23
+    }
+  }
+}

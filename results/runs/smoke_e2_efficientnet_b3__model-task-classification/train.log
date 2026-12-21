@@ -1,0 +1,6 @@
+15:51:53 | INFO | run smoke_e2_efficientnet_b3__model-task-classification | device cpu | amp False | task classification
+15:51:53 | INFO | train 64 | val 32 | class weights (train only) [0.9919999837875366, 0.9919999837875366, 0.9919999837875366, 1.031999945640564, 0.9919999837875366]
+15:51:56 | INFO | [epoch 1] trainable: all (10,703,918 / 10,703,918 params)
+15:51:56 | INFO | parameters: total 10,703,918 | trainable at start 10,703,918
+15:52:59 | INFO | epoch 1 | trainable all | train_loss 1.9429 | val_loss 1.9791 | train_qwk -0.0142 | val_qwk -0.0040 | val_accuracy 0.3125 | lr_head 0.0010 | epoch_seconds 62.9000
+15:53:06 | INFO | val: QWK -0.0040 | acc 0.3125 | referable AUC 0.5714 | best epoch 1 | 1.0 min

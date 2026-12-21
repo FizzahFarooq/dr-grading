@@ -1,0 +1,110 @@
+{
+  "experiment": "final",
+  "run": "final",
+  "baseline_run": null,
+  "model": "efficientnet_b3",
+  "task": "regression",
+  "strategy": "full",
+  "lr_schedule": "cosine",
+  "dropout": 0.3,
+  "ben_graham": true,
+  "parameters": {
+    "total": 10697770,
+    "trainable": 10697770
+  },
+  "train_seconds": 428.3,
+  "epochs_run": 8,
+  "best_epoch": 8,
+  "stopped_early": false,
+  "eval_split": "test",
+  "n_train": 3115,
+  "gem_p": 2.828735113143921,
+  "thresholds": {
+    "used": [
+      0.5,
+      1.5,
+      2.5,
+      3.5
+    ],
+    "source": null
+  },
+  "test": {
+    "n": 547,
+    "qwk": 0.8955409698387963,
+    "accuracy": 0.7861060329067642,
+    "macro_f1": 0.6391309562278845,
+    "per_class": {
+      "No DR": {
+        "precision": 0.9881889763779528,
+        "recall": 0.9616858237547893,
+        "support": 261
+      },
+      "Mild": {
+        "precision": 0.5573770491803278,
+        "recall": 0.5573770491803278,
+        "support": 61
+      },
+      "Moderate": {
+        "precision": 0.7248322147651006,
+        "recall": 0.7297297297297297,
+        "support": 148
+      },
+      "Severe": {
+        "precision": 0.3384615384615385,
+        "recall": 0.6470588235294118,
+        "support": 34
+      },
+      "Prolif.": {
+        "precision": 0.8333333333333334,
+        "recall": 0.3488372093023256,
+        "support": 43
+      }
+    },
+    "confusion_matrix": [
+      [
+        251,
+        9,
+        1,
+        0,
+        0
+      ],
+      [
+        1,
+        34,
+        24,
+        2,
+        0
+      ],
+      [
+        2,
+        14,
+        108,
+        24,
+        0
+      ],
+      [
+        0,
+        2,
+        7,
+        22,
+        3
+      ],
+      [
+        0,
+        2,
+        9,
+        17,
+        15
+      ]
+    ],
+    "referable": {
+      "sensitivity": 0.9111111111111111,
+      "specificity": 0.9161490683229814,
+      "auc": 0.9714354727398206,
+      "tp": 205,
+      "fn": 20,
+      "tn": 295,
+      "fp": 27
+    }
+  }
+}

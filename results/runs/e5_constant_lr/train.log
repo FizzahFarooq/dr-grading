@@ -1,0 +1,15 @@
+17:31:39 | INFO | run e5_constant_lr | device cuda | amp True | task regression
+17:31:39 | INFO | train 2567 | val 548 | class weights (train only) [0.4880000054836273, 1.090000033378601, 0.6610000133514404, 1.5729999542236328, 1.187000036239624]
+17:31:42 | INFO | [epoch 1] trainable: all (10,697,770 / 10,697,770 params)
+17:31:42 | INFO | parameters: total 10,697,770 | trainable at start 10,697,770
+17:32:29 | INFO | epoch 1 | trainable all | train_loss 0.6715 | val_loss 0.2373 | train_qwk 0.4793 | val_qwk 0.8647 | val_accuracy 0.6843 | lr_head 0.0010 | epoch_seconds 47.4000
+17:33:11 | INFO | epoch 2 | trainable all | train_loss 0.3603 | val_loss 0.2098 | train_qwk 0.7705 | val_qwk 0.8707 | val_accuracy 0.7445 | lr_head 0.0010 | epoch_seconds 41.6000
+17:33:53 | INFO | epoch 3 | trainable all | train_loss 0.2427 | val_loss 0.1651 | train_qwk 0.8569 | val_qwk 0.9030 | val_accuracy 0.7847 | lr_head 0.0010 | epoch_seconds 41.8000
+17:34:35 | INFO | epoch 4 | trainable all | train_loss 0.2101 | val_loss 0.1824 | train_qwk 0.8765 | val_qwk 0.9045 | val_accuracy 0.7664 | lr_head 0.0010 | epoch_seconds 42.0000
+17:35:17 | INFO | epoch 5 | trainable all | train_loss 0.2003 | val_loss 0.2081 | train_qwk 0.8877 | val_qwk 0.8997 | val_accuracy 0.7609 | lr_head 0.0010 | epoch_seconds 41.9000
+17:35:59 | INFO | epoch 6 | trainable all | train_loss 0.1563 | val_loss 0.1686 | train_qwk 0.9138 | val_qwk 0.9064 | val_accuracy 0.8047 | lr_head 0.0010 | epoch_seconds 41.7000
+17:36:41 | INFO | epoch 7 | trainable all | train_loss 0.1480 | val_loss 0.1730 | train_qwk 0.9173 | val_qwk 0.9055 | val_accuracy 0.7901 | lr_head 0.0010 | epoch_seconds 42.1000
+17:37:23 | INFO | epoch 8 | trainable all | train_loss 0.1392 | val_loss 0.1698 | train_qwk 0.9222 | val_qwk 0.9012 | val_accuracy 0.7883 | lr_head 0.0010 | epoch_seconds 41.9000
+17:38:05 | INFO | epoch 9 | trainable all | train_loss 0.1193 | val_loss 0.1740 | train_qwk 0.9343 | val_qwk 0.8921 | val_accuracy 0.7956 | lr_head 0.0010 | epoch_seconds 42.0000
+17:38:05 | INFO | early stopping at epoch 9 (best epoch 6)
+17:38:09 | INFO | val: QWK 0.9064 | acc 0.8047 | referable AUC 0.9783 | best epoch 6 | 6.4 min

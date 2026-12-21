@@ -1,0 +1,100 @@
+{
+  "experiment": "E2",
+  "run": "smoke_e2_efficientnet_b3__model-task-classification",
+  "model": "efficientnet_b3",
+  "task": "classification",
+  "strategy": "full",
+  "lr_schedule": "cosine",
+  "dropout": 0.3,
+  "ben_graham": true,
+  "parameters": {
+    "total": 10703918,
+    "trainable": 10703918
+  },
+  "train_seconds": 63.0,
+  "epochs_run": 1,
+  "best_epoch": 1,
+  "stopped_early": false,
+  "eval_split": "val",
+  "n_train": 64,
+  "gem_p": 2.9955689907073975,
+  "val": {
+    "n": 32,
+    "qwk": -0.003996802557953538,
+    "accuracy": 0.3125,
+    "macro_f1": 0.23639371381306865,
+    "per_class": {
+      "No DR": {
+        "precision": 0.25,
+        "recall": 0.8571428571428571,
+        "support": 7
+      },
+      "Mild": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      },
+      "Moderate": {
+        "precision": 0.5,
+        "recall": 0.42857142857142855,
+        "support": 7
+      },
+      "Severe": {
+        "precision": 0.5,
+        "recall": 0.25,
+        "support": 4
+      },
+      "Prolif.": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      }
+    },
+    "confusion_matrix": [
+      [
+        6,
+        0,
+        1,
+        0,
+        0
+      ],
+      [
+        5,
+        0,
+        1,
+        1,
+        0
+      ],
+      [
+        4,
+        0,
+        3,
+        0,
+        0
+      ],
+      [
+        3,
+        0,
+        0,
+        1,
+        0
+      ],
+      [
+        6,
+        0,
+        1,
+        0,
+        0
+      ]
+    ],
+    "referable": {
+      "sensitivity": 0.2777777777777778,
+      "specificity": 0.7857142857142857,
+      "auc": 0.5714285714285714,
+      "tp": 5,
+      "fn": 13,
+      "tn": 11,
+      "fp": 3
+    }
+  }
+}

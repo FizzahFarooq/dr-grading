@@ -1,0 +1,117 @@
+{
+  "experiment": "E2",
+  "run": "smoke_e2_efficientnet_b3",
+  "model": "efficientnet_b3",
+  "task": "regression",
+  "strategy": "full",
+  "lr_schedule": "cosine",
+  "dropout": 0.3,
+  "ben_graham": true,
+  "parameters": {
+    "total": 10697770,
+    "trainable": 10697770
+  },
+  "train_seconds": 61.3,
+  "epochs_run": 1,
+  "best_epoch": 1,
+  "stopped_early": false,
+  "eval_split": "val",
+  "n_train": 64,
+  "gem_p": 2.9982807636260986,
+  "thresholds": {
+    "default": [
+      0.5,
+      1.5,
+      2.5,
+      3.5
+    ],
+    "optimised": [
+      0.5133758544921877,
+      1.3666809082031246,
+      2.9138641357421875,
+      3.441445922851562
+    ]
+  },
+  "val_qwk_default_cuts": 0.08429458740017748,
+  "val_qwk_optimised_crossfit": 0.028099173553719048,
+  "val_qwk_optimised_in_sample": 0.23183391003460208,
+  "val": {
+    "n": 32,
+    "qwk": 0.23183391003460208,
+    "accuracy": 0.21875,
+    "macro_f1": 0.14805194805194805,
+    "per_class": {
+      "No DR": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      },
+      "Mild": {
+        "precision": 0.0,
+        "recall": 0.0,
+        "support": 7
+      },
+      "Moderate": {
+        "precision": 0.14285714285714285,
+        "recall": 0.14285714285714285,
+        "support": 7
+      },
+      "Severe": {
+        "precision": 0.1,
+        "recall": 0.25,
+        "support": 4
+      },
+      "Prolif.": {
+        "precision": 0.3333333333333333,
+        "recall": 0.7142857142857143,
+        "support": 7
+      }
+    },
+    "confusion_matrix": [
+      [
+        0,
+        0,
+        5,
+        2,
+        0
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        5
+      ],
+      [
+        0,
+        0,
+        1,
+        3,
+        3
+      ],
+      [
+        0,
+        0,
+        1,
+        1,
+        2
+      ],
+      [
+        0,
+        0,
+        0,
+        2,
+        5
+      ]
+    ],
+    "referable": {
+      "sensitivity": 1.0,
+      "specificity": 0.0,
+      "auc": 0.6507936507936507,
+      "tp": 18,
+      "fn": 0,
+      "tn": 0,
+      "fp": 14
+    }
+  }
+}

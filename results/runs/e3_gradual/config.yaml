@@ -1,0 +1,114 @@
+experiment_name: e3_gradual
+experiment: E3
+seed: 42
+paths:
+  aptos_dir: /kaggle/input/competitions/aptos2019-blindness-detection
+  processed_dir: /kaggle/input/notebooks/fizzahfarooq/dr-grading-phase2-preprocess/data/processed
+  splits_dir: /tmp/dr-grading/data/splits
+  results_dir: /kaggle/working/results
+data:
+  img_size: 384
+  ben_graham: true
+  crop_threshold: 7
+  ben_graham_sigma: 10
+  ben_graham_weights:
+  - 4
+  - -4
+  - 128
+  ben_graham_masked: true
+  mask_scale: 1.0
+  mask_erode_px: 2
+  png_compression: 3
+  workers: auto
+  num_classes: 5
+  referable_min_grade: 2
+split:
+  train: 0.7
+  val: 0.15
+  test: 0.15
+  n_folds: 5
+  n_bins: 20
+  search_trials: 50
+  dedup_method: correlation
+  phash_max_distance: 4
+  phash_sweep_max: 10
+  corr_size: 64
+  corr_min_report: 0.7
+  corr_threshold: 0.75
+  top_k_resolutions: 8
+  min_stratum_size: 20
+  mixed_grade_resolutions:
+  - 2416x1736
+  - 2588x1958
+dataloader:
+  num_workers: 4
+  batch_size: 16
+  eval_batch_size: 32
+model:
+  name: efficientnet_b3
+  pretrained: true
+  task: regression
+  pooling: gem
+  gem_p_init: 3.0
+  dropout: 0.3
+finetune:
+  strategy: gradual
+  backbone_lr: 0.0001
+  head_lr: 0.001
+  freeze_bn_when_frozen: true
+  gradual_schedule:
+    last_stage: 3
+    all: 5
+train:
+  epochs: 10
+  optimizer: adamw
+  weight_decay: 0.01
+  lr_schedule: cosine
+  warmup_epochs: 1
+  amp: true
+  grad_clip_norm: 1.0
+  grad_accum_steps: 1
+  early_stopping:
+    metric: val_qwk
+    patience: 3
+    count_after_full_unfreeze: true
+loss:
+  regression: smooth_l1
+  label_smoothing: 0.1
+  imbalance: weighted_loss
+  weight_power: 0.5
+thresholds:
+  default:
+  - 0.5
+  - 1.5
+  - 2.5
+  - 3.5
+  cross_fit_on_val: true
+eval:
+  bootstrap_resamples: 1000
+  ci: 0.95
+  tta:
+  - none
+  - hflip
+  - vflip
+uncertainty:
+  mc_dropout_passes: 20
+  referral_rates:
+  - 0.0
+  - 0.05
+  - 0.1
+  - 0.15
+  - 0.2
+  - 0.25
+  - 0.3
+  app_referral_rate: 0.1
+smoke_test:
+  n_images: 64
+  epochs: 1
+  batch_size: 8
+  num_workers: 0
+final:
+  epochs: 10
+  thresholds_from: null
+smoke_test_active: false
+baseline_run: e2_efficientnet_b3

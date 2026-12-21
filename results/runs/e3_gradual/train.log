@@ -1,0 +1,21 @@
+17:09:21 | INFO | run e3_gradual | device cuda | amp True | task regression
+17:09:21 | INFO | train 2567 | val 548 | class weights (train only) [0.4880000054836273, 1.090000033378601, 0.6610000133514404, 1.5729999542236328, 1.187000036239624]
+17:09:23 | INFO | [epoch 1] trainable: head (1,538 / 10,697,770 params)
+17:09:23 | INFO | parameters: total 10,697,770 | trainable at start 1,538
+17:09:23 | INFO | 78 BatchNorm layers of frozen parts kept in eval mode
+17:09:44 | INFO | epoch 1 | trainable head | train_loss 0.7154 | val_loss 0.3172 | train_qwk 0.3959 | val_qwk 0.7958 | val_accuracy 0.6496 | lr_head 0.0010 | epoch_seconds 20.4000
+17:10:01 | INFO | epoch 2 | trainable head | train_loss 0.4637 | val_loss 0.3198 | train_qwk 0.6849 | val_qwk 0.7876 | val_accuracy 0.6679 | lr_head 0.0010 | epoch_seconds 16.9000
+17:10:01 | INFO | [epoch 3] trainable: head+last (3,878,652 / 10,697,770 params)
+17:10:01 | INFO | [epoch 3] optimizer rebuilt with 4 groups
+17:10:20 | INFO | epoch 3 | trainable head+last | train_loss 0.5020 | val_loss 0.4047 | train_qwk 0.6732 | val_qwk 0.7399 | val_accuracy 0.3248 | lr_head 0.0009 | epoch_seconds 18.7000
+17:10:37 | INFO | epoch 4 | trainable head+last | train_loss 0.3247 | val_loss 0.2085 | train_qwk 0.7955 | val_qwk 0.8855 | val_accuracy 0.7464 | lr_head 0.0008 | epoch_seconds 17.8000
+17:10:37 | INFO | [epoch 5] trainable: all (10,697,770 / 10,697,770 params)
+17:10:37 | INFO | [epoch 5] optimizer rebuilt with 4 groups
+17:11:23 | INFO | epoch 5 | trainable all | train_loss 0.3470 | val_loss 0.2217 | train_qwk 0.7664 | val_qwk 0.8543 | val_accuracy 0.6259 | lr_head 0.0006 | epoch_seconds 45.2000
+17:12:04 | INFO | epoch 6 | trainable all | train_loss 0.2319 | val_loss 0.2096 | train_qwk 0.8560 | val_qwk 0.8842 | val_accuracy 0.6807 | lr_head 0.0004 | epoch_seconds 41.8000
+17:12:46 | INFO | epoch 7 | trainable all | train_loss 0.1948 | val_loss 0.1581 | train_qwk 0.8847 | val_qwk 0.9043 | val_accuracy 0.7682 | lr_head 0.0003 | epoch_seconds 41.8000
+17:13:28 | INFO | epoch 8 | trainable all | train_loss 0.1766 | val_loss 0.1586 | train_qwk 0.8940 | val_qwk 0.9013 | val_accuracy 0.7974 | lr_head 0.0001 | epoch_seconds 41.6000
+17:14:09 | INFO | epoch 9 | trainable all | train_loss 0.1540 | val_loss 0.1553 | train_qwk 0.9075 | val_qwk 0.9038 | val_accuracy 0.7774 | lr_head 0.0000 | epoch_seconds 41.6000
+17:14:51 | INFO | epoch 10 | trainable all | train_loss 0.1572 | val_loss 0.1568 | train_qwk 0.9043 | val_qwk 0.9035 | val_accuracy 0.7938 | lr_head 0.0000 | epoch_seconds 41.8000
+17:14:51 | INFO | early stopping at epoch 10 (best epoch 7)
+17:14:55 | INFO | val: QWK 0.9043 | acc 0.7682 | referable AUC 0.9796 | best epoch 7 | 5.5 min
