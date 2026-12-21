@@ -1,0 +1,6 @@
+{
+  "description": "Phase 4b: E3 transfer-learning strategies on EfficientNet-B3 (frozen, gradual unfreezing; full = E2 run). GPU.",
+  "gpu": true,
+  "datasets": [],
+  "kernels": ["{user}/dr-grading-phase2-preprocess"]
+}

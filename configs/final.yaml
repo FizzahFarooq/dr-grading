@@ -1,0 +1,8 @@
+# Final model = best validation configuration from E1-E5:
+# EfficientNet-B3, full fine-tuning, regression head, cosine LR, dropout 0.3 (= e2_efficientnet_b3).
+inherits: e2_efficientnet_b3.yaml
+experiment: final
+experiment_name: final
+final:
+  epochs: 8                  # best epoch of e2_efficientnet_b3 on validation
+  thresholds_from: null      # default cuts: tuned cuts did not help on val (cross-fitted 0.914 vs 0.917)

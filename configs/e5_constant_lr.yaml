@@ -1,0 +1,6 @@
+inherits: e2_efficientnet_b3.yaml
+experiment: E5
+experiment_name: e5_constant_lr
+baseline_run: e2_efficientnet_b3     # cosine + dropout 0.3 arm = E2 run
+train:
+  lr_schedule: constant              # same 1-epoch warmup, then no decay

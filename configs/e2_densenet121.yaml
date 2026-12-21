@@ -1,0 +1,9 @@
+inherits: base.yaml
+experiment: E2
+experiment_name: e2_densenet121
+model:
+  name: densenet121
+finetune:
+  strategy: full
+dataloader:
+  batch_size: 32

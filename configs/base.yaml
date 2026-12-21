@@ -1,0 +1,118 @@
+# Shared defaults. Every experiment config sets `inherits: base.yaml` and
+# overrides only what differs. No hyperparameter is hard-coded in src/.
+
+experiment_name: base
+experiment: none               # E1..E5 / final, used to group result tables
+seed: 42
+
+paths:
+  # "auto" = /kaggle/input/aptos2019-blindness-detection on Kaggle,
+  # data/raw/aptos locally.
+  aptos_dir: auto
+  processed_dir: auto          # dir holding 384/ and 384_raw/ caches
+  splits_dir: data/splits
+  results_dir: results
+
+data:
+  img_size: 384
+  ben_graham: true             # false -> read from 384_raw/ (E5c ablation)
+  crop_threshold: 7            # intensity threshold for retina crop
+  ben_graham_sigma: 10
+  ben_graham_weights: [4, -4, 128]     # addWeighted(img, 4, blur, -4, 128)
+  ben_graham_masked: true      # local mean over retina pixels only (no edge halo / grey padding)
+  mask_scale: 1.0              # circular mask radius as a fraction of half the side
+  mask_erode_px: 2             # shave the dark anti-aliased retina rim (pixels at 384)
+  png_compression: 3           # 0-9; lossless either way, only speed/size trade-off
+  workers: auto                # preprocessing processes (auto = all CPUs)
+  num_classes: 5
+  referable_min_grade: 2
+
+split:
+  train: 0.70
+  val: 0.15
+  test: 0.15
+  n_folds: 5
+  n_bins: 20                   # 20 group-aware bins: 3 -> test, 3 -> val, 14 -> train
+  search_trials: 50            # seeds tried; keep the split whose grade/camera mix best matches the data
+  # Duplicates. pHash (spec) proved unreliable on fundus images (identical
+  # hashes for different eyes, see design_decisions.md); it is still computed
+  # and reported, but groups come from vessel-pattern correlation.
+  dedup_method: correlation    # correlation | phash
+  phash_max_distance: 4        # used only if dedup_method = phash
+  phash_sweep_max: 10          # distances 0..10 are swept and reported
+  corr_size: 64                # images compared as corr_size x corr_size grayscale
+  corr_min_report: 0.70        # pairs above this are saved and swept
+  corr_threshold: 0.75         # in the empty gap 0.71-0.80 of the NN-similarity histogram (Phase 2 run)
+  top_k_resolutions: 8         # resolution groups used for camera-aware stratification
+  min_stratum_size: 20         # smaller grade x resolution strata -> grade x "rare"
+  mixed_grade_resolutions: ["2416x1736", "2588x1958"]   # within-camera evaluation
+
+dataloader:
+  num_workers: 4               # Kaggle GPU notebooks expose 4 vCPUs; PNG decoding + augmentation must keep up with the T4
+  batch_size: 16
+  eval_batch_size: 32
+
+model:
+  name: efficientnet_b3        # scratch_cnn | resnet50 | densenet121 | efficientnet_b3
+  pretrained: true
+  task: regression             # regression | classification
+  pooling: gem
+  gem_p_init: 3.0
+  dropout: 0.3
+
+finetune:
+  strategy: full               # frozen | full | gradual
+  backbone_lr: 1.0e-4
+  head_lr: 1.0e-3
+  freeze_bn_when_frozen: true  # frozen backbone -> BatchNorm in eval mode too
+  gradual_schedule:            # epoch (1-based) at which each stage unfreezes
+    last_stage: 3
+    all: 5
+
+train:
+  epochs: 10                   # course scope: max 10 epochs per run
+  optimizer: adamw
+  weight_decay: 1.0e-2
+  lr_schedule: cosine          # cosine | constant (E5a ablation)
+  warmup_epochs: 1
+  amp: true
+  grad_clip_norm: 1.0
+  grad_accum_steps: 1          # raise instead of lowering image size on OOM
+  early_stopping:
+    metric: val_qwk
+    patience: 3
+    # Patience only starts counting once the model is fully trainable
+    # (matters for gradual unfreezing).
+    count_after_full_unfreeze: true
+
+loss:
+  regression: smooth_l1
+  label_smoothing: 0.1
+  imbalance: weighted_loss     # none | weighted_loss | weighted_sampler
+  weight_power: 0.5            # inverse-sqrt frequency; computed on TRAIN only
+
+thresholds:
+  default: [0.5, 1.5, 2.5, 3.5]
+  # Fit on one half of val, score on the other (and swap), so the reported
+  # val QWK is not optimistically biased.
+  cross_fit_on_val: true
+
+eval:
+  bootstrap_resamples: 1000
+  ci: 0.95
+  tta: [none, hflip, vflip]
+
+uncertainty:
+  mc_dropout_passes: 20
+  referral_rates: [0.0, 0.05, 0.10, 0.15, 0.20, 0.25, 0.30]
+  app_referral_rate: 0.10      # threshold chosen on out-of-fold predictions
+
+smoke_test:
+  n_images: 64
+  epochs: 1
+  batch_size: 8
+  num_workers: 0
+
+final:
+  epochs: 10                   # set to the selected run's best epoch
+  thresholds_from: null        # thresholds.json of the selected run (regression)

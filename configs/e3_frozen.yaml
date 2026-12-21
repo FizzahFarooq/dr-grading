@@ -1,0 +1,6 @@
+inherits: e2_efficientnet_b3.yaml
+experiment: E3
+experiment_name: e3_frozen
+baseline_run: e2_efficientnet_b3     # the 'full fine-tuning' arm of E3 is the E2 run
+finetune:
+  strategy: frozen                   # backbone = fixed feature extractor; only GeM + head train

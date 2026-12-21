@@ -1,0 +1,6 @@
+{
+  "description": "Phase 4a: E1 (ScratchCNN) and E2 (ResNet50, DenseNet121, EfficientNet-B3), full fine-tuning, regression head, max 10 epochs, early stopping patience 3 on val QWK. GPU.",
+  "gpu": true,
+  "datasets": [],
+  "kernels": ["{user}/dr-grading-phase2-preprocess"]
+}

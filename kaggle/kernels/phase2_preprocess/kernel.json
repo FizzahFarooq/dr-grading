@@ -1,0 +1,6 @@
+{
+  "description": "Phase 2a: crop + circular mask + resize 384 (+ Ben Graham) for all 3,662 APTOS images. Output = the image cache used by every later kernel.",
+  "gpu": false,
+  "datasets": [],
+  "kernels": []
+}

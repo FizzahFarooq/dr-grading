@@ -1,0 +1,12 @@
+inherits: base.yaml
+experiment: E1
+experiment_name: e1_scratch_cnn
+model:
+  name: scratch_cnn
+  pretrained: false
+finetune:
+  strategy: full
+  backbone_lr: 1.0e-3        # trained from scratch: no pretrained weights to protect
+  head_lr: 1.0e-3
+dataloader:
+  batch_size: 32

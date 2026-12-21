@@ -1,0 +1,6 @@
+inherits: e2_efficientnet_b3.yaml
+experiment: E3
+experiment_name: e3_gradual
+baseline_run: e2_efficientnet_b3
+finetune:
+  strategy: gradual                  # epochs 1-2 head, 3-4 + last stage, 5+ everything

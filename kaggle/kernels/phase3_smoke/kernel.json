@@ -1,0 +1,6 @@
+{
+  "description": "Phase 3: --smoke-test of the training pipeline (64 images, 1 epoch) for ScratchCNN and EfficientNet-B3, regression and classification, plus gradual/frozen strategy checks. CPU only.",
+  "gpu": false,
+  "datasets": [],
+  "kernels": ["{user}/dr-grading-phase2-preprocess"]
+}

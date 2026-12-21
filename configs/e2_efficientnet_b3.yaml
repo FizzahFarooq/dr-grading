@@ -1,0 +1,9 @@
+inherits: base.yaml
+experiment: E2
+experiment_name: e2_efficientnet_b3
+model:
+  name: efficientnet_b3
+finetune:
+  strategy: full
+dataloader:
+  batch_size: 16

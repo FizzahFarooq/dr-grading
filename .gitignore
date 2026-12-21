@@ -1,0 +1,11 @@
+data/raw/
+data/processed/
+*.pt
+*.pth
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+build/
+kaggle.json
+.env
+access_token

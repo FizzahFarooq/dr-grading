@@ -1,0 +1,6 @@
+{
+  "description": "Phase 7 (figure fix): Grad-CAM grid from the saved final model; no training, no new test decisions. CPU.",
+  "gpu": false,
+  "datasets": [],
+  "kernels": ["{user}/dr-grading-phase2-preprocess", "{user}/dr-grading-phase6-final"]
+}

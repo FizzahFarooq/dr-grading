@@ -1,0 +1,6 @@
+{
+  "description": "Phase 2b: pHash near-duplicates, threshold sweep, camera-aware stratified group split (70/15/15) and 5 CV folds. Reads the image cache from the phase2_preprocess kernel output.",
+  "gpu": false,
+  "datasets": [],
+  "kernels": ["{user}/dr-grading-phase2-preprocess"]
+}

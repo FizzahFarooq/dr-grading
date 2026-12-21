@@ -1,0 +1,6 @@
+{
+  "description": "Phase 1: execute notebooks/01_eda.ipynb on the APTOS training data (CPU only).",
+  "gpu": false,
+  "datasets": [],
+  "kernels": []
+}

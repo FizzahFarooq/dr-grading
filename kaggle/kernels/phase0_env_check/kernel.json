@@ -1,0 +1,6 @@
+{
+  "description": "Phase 0: verify the Kaggle environment, record exact package versions, confirm APTOS data is attached.",
+  "gpu": true,
+  "datasets": [],
+  "kernels": []
+}

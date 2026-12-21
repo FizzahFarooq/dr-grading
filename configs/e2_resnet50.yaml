@@ -1,0 +1,9 @@
+inherits: base.yaml
+experiment: E2
+experiment_name: e2_resnet50
+model:
+  name: resnet50
+finetune:
+  strategy: full
+dataloader:
+  batch_size: 32

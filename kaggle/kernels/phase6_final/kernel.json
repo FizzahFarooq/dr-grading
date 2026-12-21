@@ -1,0 +1,6 @@
+{
+  "description": "Phase 6+7: final model (EfficientNet-B3 regression) trained once on train+val, evaluated ONCE on the held-out test split; then Grad-CAM grid on test images. GPU.",
+  "gpu": true,
+  "datasets": [],
+  "kernels": ["{user}/dr-grading-phase2-preprocess"]
+}

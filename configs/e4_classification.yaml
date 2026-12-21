@@ -1,0 +1,6 @@
+inherits: e2_efficientnet_b3.yaml
+experiment: E4
+experiment_name: e4_classification
+baseline_run: e2_efficientnet_b3     # regression arm (+ cross-fitted thresholds) = E2 run
+model:
+  task: classification               # 5 logits, CrossEntropy(label_smoothing=0.1, class weights)
