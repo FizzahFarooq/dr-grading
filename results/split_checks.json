@@ -1,0 +1,37 @@
+{
+  "n_images": 3662,
+  "all_ids_unique": true,
+  "dedup_rule": "vessel correlation >= 0.75",
+  "split_search": {
+    "split_seed": 71,
+    "grade_gap_pp": 1.58,
+    "res_gap_pp": 1.8,
+    "size_gap_pp": 0.1
+  },
+  "groups_spanning_splits": 0,
+  "groups_spanning_folds": 0,
+  "unassigned_fold": 0,
+  "split_sizes": {
+    "train": 2567,
+    "val": 548,
+    "test": 547
+  },
+  "split_fractions": {
+    "train": 0.701,
+    "val": 0.1496,
+    "test": 0.1494
+  },
+  "fold_sizes": {
+    "0": 619,
+    "1": 624,
+    "2": 616,
+    "3": 634,
+    "4": 622
+  },
+  "dup_groups": 131,
+  "images_in_dup_groups": 270,
+  "largest_dup_group": 4,
+  "dup_groups_with_label_conflict": 37,
+  "strata": 29,
+  "max_grade_pct_deviation_from_overall": 1.58
+}

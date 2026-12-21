@@ -1,0 +1,13 @@
+{
+  "images": 3662,
+  "written": 3598,
+  "skipped": 64,
+  "missing_after_run": 0,
+  "empty_masks": 0,
+  "seconds": 284.6,
+  "workers": 4,
+  "output_dirs": [
+    "/kaggle/working/data/processed/384",
+    "/kaggle/working/data/processed/384_raw"
+  ]
+}

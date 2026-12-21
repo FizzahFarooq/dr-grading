@@ -1,0 +1,6 @@
+11:33:44 | INFO | 64 images | 4 workers | -> /kaggle/working/data/processed/384 and /kaggle/working/data/processed/384_raw
+11:33:50 | INFO | done in 6s: 64 written, 0 skipped
+11:33:50 | INFO | {'images': 64, 'written': 64, 'skipped': 0, 'missing_after_run': 0, 'empty_masks': 0, 'seconds': 5.7, 'workers': 4, 'output_dirs': ['/kaggle/working/data/processed/384', '/kaggle/working/data/processed/384_raw']}
+11:34:00 | INFO | 3662 images | 4 workers | -> /kaggle/working/data/processed/384 and /kaggle/working/data/processed/384_raw
+11:38:45 | INFO | done in 285s: 3598 written, 64 skipped
+11:38:45 | INFO | {'images': 3662, 'written': 3598, 'skipped': 64, 'missing_after_run': 0, 'empty_masks': 0, 'seconds': 284.6, 'workers': 4, 'output_dirs': ['/kaggle/working/data/processed/384', '/kaggle/working/data/processed/384_raw']}

@@ -1,0 +1,97 @@
+{
+  "integrity": {
+    "rows": 3662,
+    "unique_id_codes": 3662,
+    "missing_image_files": 0,
+    "label_values": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "null_labels": 0
+  },
+  "class_distribution": [
+    {
+      "grade": 0,
+      "name": "No DR",
+      "count": 1805,
+      "percent": 49.29
+    },
+    {
+      "grade": 1,
+      "name": "Mild",
+      "count": 370,
+      "percent": 10.1
+    },
+    {
+      "grade": 2,
+      "name": "Moderate",
+      "count": 999,
+      "percent": 27.28
+    },
+    {
+      "grade": 3,
+      "name": "Severe",
+      "count": 193,
+      "percent": 5.27
+    },
+    {
+      "grade": 4,
+      "name": "Proliferative",
+      "count": 295,
+      "percent": 8.06
+    }
+  ],
+  "imbalance": {
+    "majority_to_minority_ratio": 9.35,
+    "majority_grade": 0,
+    "minority_grade": 3,
+    "referable_count": 1487,
+    "referable_percent": 40.61,
+    "inverse_sqrt_weights": {
+      "0": 0.496,
+      "1": 1.095,
+      "2": 0.666,
+      "3": 1.516,
+      "4": 1.226
+    }
+  },
+  "image_sizes": {
+    "unique_resolutions": 17,
+    "width_min_median_max": [
+      474,
+      2144,
+      4288
+    ],
+    "height_min_median_max": [
+      358,
+      1536,
+      2848
+    ],
+    "modes": {
+      "RGB": 3662
+    },
+    "file_kb_median": 1889.6,
+    "top_resolutions": {
+      "1050x1050": 974,
+      "2416x1736": 638,
+      "2588x1958": 533,
+      "3216x2136": 410,
+      "2048x1536": 351,
+      "819x614": 287,
+      "3388x2588": 141,
+      "1504x1000": 92,
+      "1844x1226": 61,
+      "4288x2848": 52
+    }
+  },
+  "resolution_vs_grade": {
+    "chi2": 3243.2,
+    "dof": 32,
+    "p_value": 0.0,
+    "cramers_v": 0.471,
+    "groups": "top 8 resolutions + other"
+  }
+}
