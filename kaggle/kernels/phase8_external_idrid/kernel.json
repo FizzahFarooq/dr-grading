@@ -1,0 +1,6 @@
+{
+  "description": "Phase 8: external validation of the final model on IDRiD Part B (CC BY 4.0). APTOS reproduction check first, then overlap search and inference. No training. GPU.",
+  "gpu": true,
+  "datasets": ["ghulamayali1/idrid-classification"],
+  "kernels": ["{user}/dr-grading-phase2-preprocess", "{user}/dr-grading-phase6-final"]
+}
