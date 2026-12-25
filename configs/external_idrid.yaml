@@ -1,0 +1,50 @@
+# External validation of the final model on IDRiD (Part B, disease grading).
+# EVALUATION PLAN, written and committed before the model was run on any IDRiD image.
+# Inference only: no training, no fine-tuning, no threshold tuning. The model, the
+# preprocessing and the cut points are not changed after the results are seen, and
+# the result is reported whatever it is.
+inherits: final.yaml
+experiment: external_idrid
+experiment_name: external_idrid
+
+external:
+  dataset: ghulamayali1/idrid-classification   # Kaggle copy of the official Part B files
+  authors: Porwal, Pachade, Kamble, Kokare, Deshmukh, Sahasrabuddhe, Meriaudeau (2018)
+  licence: CC BY 4.0
+  expected_images: {train: 413, test: 103}
+  # Both folders contain names such as IDRiD_001 for different images, so every id gets a prefix.
+  id_prefix: {train: idrid_train_, test: idrid_test_}
+
+  # STEP 1, sanity check. The APTOS test originals are preprocessed again and predicted.
+  # Every raw output must be within this distance of results/runs/final/preds_test.csv.
+  # If not, the kernel stops before the model sees any IDRiD image.
+  sanity_max_abs_output_diff: 0.01
+
+  # STEP 2, overlap. Same vessel-pattern method and threshold as the APTOS duplicate search
+  # (split.corr_threshold), against all 3,662 APTOS images.
+  # Main result:   all 516 IDRiD images minus any that are also found in APTOS.
+  # Second result: the official 103-image test set, reported separately and complete
+  #                (the number of APTOS copies in it is stated).
+
+  # STEP 3, metrics. Cut points are the ones of the final model.
+  cuts: [0.5, 1.5, 2.5, 3.5]
+  metrics: [qwk, accuracy, macro_f1, recall per grade, referable sensitivity,
+            referable specificity, referable auc, confusion matrix]
+  bootstrap: {resamples: 2000, seed: 42, ci: 0.95, unit: duplicate group}
+
+  # Expected risk, recorded before seeing results.
+  # All 52 APTOS images of size 4288x2848, the size the IDRiD paper reports, are grade 1 or
+  # higher. The model may have linked that look with disease and may give false alarms on
+  # healthy IDRiD eyes. To test this, report for IDRiD and for the APTOS test set:
+  #   specificity, recall of grade 0, distribution of the raw outputs of grade 0 images.
+  # A high false alarm rate would fit this explanation but would not prove it.
+  risk_size: 4288x2848
+
+  # Comparability. 63% of the IDRiD images are referable, against 41% of the APTOS test set,
+  # so QWK and accuracy are not directly comparable. Sensitivity, specificity and AUC are less
+  # affected by the grade mix.
+  # Secondary analysis: QWK and accuracy on IDRiD with images re-weighted to the grade mix of
+  # the APTOS test set, to show how much of a difference the mix alone can explain.
+  reweight_to_aptos_grade_mix: true
+
+  # Image sizes are read from the files, not taken from the paper.
