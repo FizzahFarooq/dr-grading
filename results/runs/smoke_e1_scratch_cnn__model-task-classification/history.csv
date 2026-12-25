@@ -1,2 +1,0 @@
-epoch,trainable,train_loss,val_loss,train_qwk,val_qwk,val_accuracy,lr_head,epoch_seconds
-1,all,1.7478291392326355,1.646038293838501,-0.06170667336936031,0.0,0.21875,0.001,61.5

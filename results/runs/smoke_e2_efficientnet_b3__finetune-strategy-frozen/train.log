@@ -1,7 +1,0 @@
-15:56:44 | INFO | run smoke_e2_efficientnet_b3__finetune-strategy-frozen | device cpu | amp False | task regression
-15:56:44 | INFO | train 64 | val 32 | class weights (train only) [0.9919999837875366, 0.9919999837875366, 0.9919999837875366, 1.031999945640564, 0.9919999837875366]
-15:56:47 | INFO | [epoch 1] trainable: head (1,538 / 10,697,770 params)
-15:56:47 | INFO | parameters: total 10,697,770 | trainable at start 1,538
-15:56:47 | INFO | 78 BatchNorm layers of frozen parts kept in eval mode
-15:57:14 | INFO | epoch 1 | trainable head | train_loss 1.3521 | val_loss 1.4451 | train_qwk 0.0245 | val_qwk -0.0265 | val_accuracy 0.1562 | lr_head 0.0010 | epoch_seconds 27.5000
-15:57:24 | INFO | val: QWK 0.0427 | acc 0.1250 | referable AUC 0.5000 | best epoch 1 | 0.5 min
