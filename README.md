@@ -6,7 +6,7 @@ This project grades fundus photographs (photos of the back of the eye) on the 5-
 
 ## Main result
 
-EfficientNet-B3, pretrained on ImageNet and fine-tuned with a regression head, on 547 held-out test images that were predicted once:
+EfficientNet-B3, pretrained on ImageNet and fine-tuned with a regression head, on 547 held-out test images that were not used for training or for any model choice:
 
 | Metric | Test | 95% CI |
 |---|---|---|
@@ -17,9 +17,28 @@ EfficientNet-B3, pretrained on ImageNet and fine-tuned with a regression head, o
 | Referable DR ROC-AUC | 0.971 | 0.959 to 0.983 |
 | *Baseline using only image width and height: QWK / AUC* | *0.644 / 0.891* | |
 
-**Read this score with care.** In APTOS, image size (a stand-in for the camera) is linked to the grade. A model that never sees a pixel already reaches QWK 0.644, so part of the final score may come from this camera shortcut and not from disease signs.
+**Read this score with care.** In APTOS, image size (a stand-in for the camera) is linked to the grade. A model that never sees a pixel already reaches QWK 0.644, so part of the final score may come from this camera shortcut and not from disease signs. On a second dataset the score is clearly lower (next section).
 
 ![Confusion matrix on the test set](results/runs/final/cm_final.png)
+
+## External validation
+
+The same model, preprocessing and cut points on all 516 images of [IDRiD](https://doi.org/10.3390/data3030025), a different Indian dataset that was not used for training. The [plan](configs/external_idrid.yaml) was committed before the run. 95% CIs in brackets.
+
+| Metric | APTOS test (547 images) | IDRiD (516 images) |
+|---|---|---|
+| QWK | 0.896 (0.870 to 0.918) | **0.756** (0.719 to 0.790) |
+| Accuracy | 0.786 (0.750 to 0.821) | 0.483 (0.440 to 0.526) |
+| Referable sensitivity | 0.911 (0.868 to 0.949) | 0.796 (0.751 to 0.840) |
+| Referable specificity | 0.916 (0.886 to 0.945) | 0.948 (0.913 to 0.977) |
+| Referable ROC-AUC | 0.971 (0.959 to 0.983) | 0.940 (0.917 to 0.958) |
+| Recall of grade 0 | 0.962 (0.938 to 0.983) | 0.607 (0.535 to 0.682) |
+
+- **The exact grades do not transfer well.** Healthy eyes are graded too high and severe eyes too low. 66 of 323 referable images are missed.
+- **The ranking transfers better:** the AUC falls much less than the accuracy.
+- **Grade mix does not explain the drop.** IDRiD has more disease (62.6% referable against 41.1%), but re-weighted to the APTOS mix its QWK is still 0.748.
+- All IDRiD images have one size, so image size cannot act as a shortcut there. No IDRiD photo was found in APTOS.
+- On the official 103-image IDRiD test set alone, QWK is 0.649 (0.539 to 0.737). [All results](results/external_idrid/external_idrid.md).
 
 ## Experiments
 
@@ -52,19 +71,20 @@ Validation set, 548 images, one seed per run. The last column is EfficientNet-B3
 - **Camera shortcut:** the test set shares it, so the score may be optimistic.
 - **No patient IDs in APTOS:** two eyes of one patient may be in different splits. All counts are images, not patients.
 - **One seed per run:** the intervals cover the choice of images, not the variation between training runs.
-- **One data source:** there is no external validation.
+- **Limited external validation:** IDRiD is small and also from India, so it tests a different source, not a different country or population. The cause of the lower score is not established.
 - **Weak on grade 4:** only 15 of 43 proliferative images are graded 4. Most of the others are graded 2 or 3, so they are still referred.
 
 ## How to reproduce
 
-The confidence intervals and the image-size baseline need only a CPU and the files in this repo:
+The confidence intervals, the image-size baseline and the IDRiD metrics need only a CPU and the files in this repo:
 
 ```bash
-pip install numpy pandas scipy scikit-learn pyyaml
+pip install numpy pandas scipy scikit-learn pyyaml matplotlib
 python -m src.robustness    # writes results/robustness.json and results/tables/robustness.md
+python -m src.external evaluate    # IDRiD metrics from the saved predictions
 ```
 
-Training runs on Kaggle (T4 GPU). Accept the [APTOS 2019 rules](https://www.kaggle.com/c/aptos2019-blindness-detection), install the Kaggle CLI (`pip install kaggle`) and save your API token in `~/.kaggle/`. Then upload the code and run the kernels in `kaggle/kernels/` in number order:
+Training and IDRiD inference run on Kaggle (T4 GPU). Accept the [APTOS 2019 rules](https://www.kaggle.com/c/aptos2019-blindness-detection), install the Kaggle CLI (`pip install kaggle`) and save your API token in `~/.kaggle/`. Then upload the code and run the kernels in `kaggle/kernels/` in number order:
 
 ```bash
 python tools/kaggle_ops.py push-code -m "run"
@@ -76,7 +96,7 @@ python -m src.summarize                           # rebuilds the experiment tabl
 
 ```
 configs/      one YAML file per experiment, all inheriting from base.yaml
-src/          preprocessing, duplicate search and splits, models, training, evaluation, robustness
+src/          preprocessing, duplicate search and splits, models, training, evaluation, robustness, IDRiD
 data/splits/  fixed train/val/test split with duplicate groups, and CV folds
 kaggle/       one kernel per pipeline step
 notebooks/    exploratory data analysis
@@ -84,3 +104,8 @@ results/      metrics, predictions, tables and figures written by the scripts
 report/       full report
 tools/        Kaggle helper, notebook converter, Grad-CAM figure splitter
 ```
+
+## Data credits
+
+- APTOS 2019 Blindness Detection, Kaggle.
+- IDRiD: Porwal P. et al., *Indian Diabetic Retinopathy Image Dataset (IDRiD)*, Data 3(3):25, 2018, [doi:10.3390/data3030025](https://doi.org/10.3390/data3030025), licensed under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [IDRiD example figure](results/external_idrid/idrid_preprocessing.png) shows cropped, resized and contrast-enhanced versions.

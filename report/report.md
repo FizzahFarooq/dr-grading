@@ -14,6 +14,8 @@ The data is the public **APTOS 2019** dataset (3,662 labelled images). Five cont
 
 These scores need one important warning. A simple model that sees **only the width and height of the image file** already reaches a test QWK of 0.644 and a referable ROC-AUC of 0.891. Image size stands for the camera, so part of the score of the deep network may come from recognising the camera and not from recognising disease.
 
+On a second dataset, **IDRiD** (516 images, used only for testing), the unchanged model scores clearly lower: QWK **0.756** (0.719 to 0.790) and referable ROC-AUC **0.940** (0.917 to 0.958). See Section 8.5.
+
 The report also covers what did **not** work: perceptual hashing, a common method for finding duplicate images, failed on this data and was replaced; the dataset contains a camera-related shortcut; and in several heatmaps, most clearly for the most severe grade, the model responds to the edge of the retina instead of to visible lesions.
 
 **Disclaimer:** this is a research and educational project. It is not a medical device and must not be used for diagnosis.
@@ -373,23 +375,100 @@ A second check looks at the test QWK **inside** each resolution group, where ima
 
 In 2588x1958, which contains every grade in useful numbers, the QWK stays high (0.873). That suggests the model does read disease signs. In 2416x1736 and 3216x2136 it is much lower (0.632 and 0.551). These numbers must be read with care: the groups are small, and QWK also drops when a group contains mostly one or two neighbouring grades, even if the model is equally good. The perfect score for 819x614 rests on a single image that is not grade 0 and means very little.
 
+### 8.5 External validation on IDRiD
+
+**Question:** does the model still work on photos from another source? IDRiD (Part B, disease grading) contains 516 images from an eye clinic in Nanded, India [12]. None were used for training. The plan was written and committed before the model was run on them (`configs/external_idrid.yaml`). The model, the preprocessing and the cut points were not changed.
+
+**Checks before the result**
+
+- **Same pipeline.** The 547 APTOS test originals were preprocessed and predicted again in the same Kaggle run. All 547 preprocessed images were identical and no predicted grade changed.
+- **No shared photos.** The vessel-pattern search of Section 5.2 found 0 IDRiD images in APTOS. The highest similarity was 0.554, below the threshold of 0.75. Mirrored copies would not be found.
+- **Image sizes, read from the files.** All 516 images are 4288x2848. With a single size, image size carries no information inside IDRiD and cannot act as a shortcut there. Other camera traces, learned on APTOS, can still influence the output.
+- **Label noise.** IDRiD contains 6 pairs of identical photos, and 3 of these pairs carry different grades.
+
+| Metric | APTOS test | IDRiD, all images (main result) | IDRiD official test set |
+|---|---|---|---|
+| Images | 547 | 516 | 103 |
+| Images per grade 0-4 | 261 / 61 / 148 / 34 / 43 | 168 / 25 / 168 / 93 / 62 | 34 / 5 / 32 / 19 / 13 |
+| Referable share | 41.1% | 62.6% | 62.1% |
+| QWK | 0.896 (0.870 to 0.918) | 0.756 (0.719 to 0.790) | 0.649 (0.539 to 0.737) |
+| Accuracy | 0.786 (0.750 to 0.821) | 0.483 (0.440 to 0.526) | 0.369 (0.282 to 0.466) |
+| Macro-F1 | 0.639 (0.579 to 0.688) | 0.406 (0.365 to 0.448) | 0.321 (0.231 to 0.411) |
+| Referable sensitivity | 0.911 (0.868 to 0.949) | 0.796 (0.751 to 0.840) | 0.781 (0.672 to 0.881) |
+| Referable specificity | 0.916 (0.886 to 0.945) | 0.948 (0.913 to 0.977) | 0.897 (0.791 to 0.976) |
+| Referable ROC-AUC | 0.971 (0.959 to 0.983) | 0.940 (0.917 to 0.958) | 0.911 (0.853 to 0.962) |
+| Recall grade 0 | 0.962 (0.938 to 0.983) | 0.607 (0.535 to 0.682) | 0.382 (0.212 to 0.541) |
+| Recall grade 1 | 0.557 (0.414 to 0.689) | 0.440 (0.227 to 0.654) | 0.600 (0.000 to 1.000) |
+| Recall grade 2 | 0.730 (0.652 to 0.806) | 0.530 (0.453 to 0.609) | 0.438 (0.265 to 0.615) |
+| Recall grade 3 | 0.647 (0.467 to 0.806) | 0.409 (0.313 to 0.511) | 0.368 (0.143 to 0.588) |
+| Recall grade 4 | 0.349 (0.200 to 0.500) | 0.145 (0.067 to 0.242) | 0.077 (0.000 to 0.250) |
+
+*Table 17. The same model on APTOS and IDRiD, with 95% bootstrap CIs. The official test set is part of the 516 images. Its CIs are wide because it is small; it has only 5 images of grade 1.*
+
+| True \ Predicted | No DR | Mild | Moderate | Severe | Prolif. |
+|---|---|---|---|---|---|
+| 0 No DR | 102 | 57 | 8 | 1 | 0 |
+| 1 Mild | 13 | 11 | 1 | 0 | 0 |
+| 2 Moderate | 12 | 47 | 89 | 20 | 0 |
+| 3 Severe | 1 | 5 | 46 | 38 | 3 |
+| 4 Proliferative | 0 | 1 | 14 | 38 | 9 |
+
+*Table 18. Confusion matrix on IDRiD, all 516 images.*
+
+**What it shows**
+
+- **The exact grades do not transfer well.** QWK and accuracy drop far beyond their CIs. Predictions are pulled towards the middle: healthy eyes are graded too high and severe eyes too low.
+- **The ranking transfers better.** The referable AUC falls from 0.971 to 0.940, much less than the accuracy. The model still puts most diseased eyes above healthy ones, but the cut points learned on APTOS fit IDRiD poorly. They were not re-tuned, because that would use IDRiD for training.
+- **More referrals are missed.** Sensitivity is 0.796: 66 of 323 referable images are missed, most of them Moderate. This is the more dangerous kind of error.
+
+**Is it only the grade mix?** QWK and accuracy depend on how many images each grade has, and IDRiD has more disease (62.6% referable against 41.1%), so the two columns are not directly comparable. To test this, the IDRiD images were re-weighted to the grade mix of the APTOS test set. QWK is then 0.748 (0.707 to 0.785) and accuracy 0.519 (0.472 to 0.566). The mix therefore does not explain the drop. Sensitivity, specificity and AUC are less affected by the share of referable images.
+
+**The risk recorded before the run.** All 52 APTOS images of size 4288x2848 are grade 1 or higher, so the model might link that look with disease and give false alarms on healthy IDRiD eyes.
+
+| Images with true grade 0 | Count | Mean output | Median | 95th percentile | Predicted grade 0 / 1 / 2 / 3 / 4 |
+|---|---|---|---|---|---|
+| APTOS test | 261 | 0.06 | 0.01 | 0.41 | 251 / 9 / 1 / 0 / 0 |
+| IDRiD, all images | 168 | 0.52 | 0.37 | 1.50 | 102 / 57 / 8 / 1 / 0 |
+| IDRiD official test set | 34 | 0.71 | 0.59 | 1.52 | 13 / 18 / 3 / 0 / 0 |
+
+*Table 19. Raw model outputs for healthy eyes.*
+
+![Figure 8. Raw model outputs for images with true grade 0, APTOS test and IDRiD.](../results/external_idrid/grade0_outputs.png)
+
+*Figure 8. Raw model outputs for images with true grade 0, APTOS test and IDRiD.*
+
+The outputs for healthy eyes are indeed higher on IDRiD, and the recall of grade 0 falls from 0.962 to 0.607. Most of these false alarms stop at Mild, below the referral cut. Specificity is therefore not lower (0.948 against 0.916), but this hides part of the problem: specificity also counts Mild images, which are rare in IDRiD. Among healthy eyes alone, 9 of 168 would be referred on IDRiD, against 1 of 261 on APTOS. This pattern **fits** the camera explanation but does **not prove** it.
+
+**Possible reasons for the drop.** This test cannot separate them:
+
+1. The camera and the look of the images differ from most of the training data.
+2. The APTOS score itself is probably helped by the camera shortcut (Section 8.4), which does not work in the same way on IDRiD.
+3. Different specialists graded the two datasets and may draw the line between grades differently. Both datasets contain label noise.
+4. Severe and Proliferative images are rare in the training data, and Proliferative was already weak on APTOS.
+
+**Limits of this test.** IDRiD is small and also comes from India. It tests a different source, not a different country or population. It has no patient IDs in the files used here, so the results are per image.
+
+![Figure 9. IDRiD examples, two per grade: original, cropped and masked, model input. Images: IDRiD, Porwal et al. 2018, CC BY 4.0; cropped, resized and contrast-enhanced.](../results/external_idrid/idrid_preprocessing.png)
+
+*Figure 9. IDRiD examples, two per grade: original, cropped and masked, model input. Images: IDRiD, Porwal et al. 2018 [12], [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/); cropped, resized and contrast-enhanced.*
+
 ## 9. Explainability: where does the model look?
 
 **Grad-CAM** creates a heatmap of the image regions that pushed the model's output up. It uses the gradients flowing into the last convolutional layer of EfficientNet-B3 (a 12 × 12 grid, enlarged to the image size, so the maps are coarse). Red means strong influence, blue means little. For the regression model, red therefore means "this region makes the model think the disease is more severe".
 
-Figure 8 shows, for every grade, one test image the model graded correctly and one it got wrong (chosen at random with a fixed seed). The target layer is `conv_head`, the last convolution before pooling, and the heatmap is masked to the retina.
+Figure 10 shows, for every grade, one test image the model graded correctly and one it got wrong (chosen at random with a fixed seed). The target layer is `conv_head`, the last convolution before pooling, and the heatmap is masked to the retina.
 
-![Figure 8a. Grad-CAM, grades 0 and 1 (left: original retina, middle: model input, right: heatmap; red = pushes the predicted grade up).](../results/figures/gradcam_grid_grades01.png)
+![Figure 10a. Grad-CAM, grades 0 and 1 (left: original retina, middle: model input, right: heatmap; red = pushes the predicted grade up).](../results/figures/gradcam_grid_grades01.png)
 
-*Figure 8a. Grad-CAM, grades 0 and 1 (left: original retina, middle: model input, right: heatmap; red = pushes the predicted grade up).*
+*Figure 10a. Grad-CAM, grades 0 and 1 (left: original retina, middle: model input, right: heatmap; red = pushes the predicted grade up).*
 
-![Figure 8b. Grad-CAM, grades 2 and 3.](../results/figures/gradcam_grid_grades23.png)
+![Figure 10b. Grad-CAM, grades 2 and 3.](../results/figures/gradcam_grid_grades23.png)
 
-*Figure 8b. Grad-CAM, grades 2 and 3.*
+*Figure 10b. Grad-CAM, grades 2 and 3.*
 
-![Figure 8c. Grad-CAM, grade 4.](../results/figures/gradcam_grid_grade4.png)
+![Figure 10c. Grad-CAM, grade 4.](../results/figures/gradcam_grid_grade4.png)
 
-*Figure 8c. Grad-CAM, grade 4.*
+*Figure 10c. Grad-CAM, grade 4.*
 
 **What we see:** (only 10 images, so these are impressions and not measurements)
 
@@ -400,7 +479,7 @@ Figure 8 shows, for every grade, one test image the model graded correctly and o
 
 ## 10. Limitations and ethics
 
-- **One data source.** All images come from one hospital network in India. Performance on other cameras and populations is unknown (external validation is future work).
+- **Limited external validation.** All training images come from one hospital network in India. On IDRiD, a second Indian source, QWK falls to 0.756 (Section 8.5), so the APTOS score should not be expected elsewhere. IDRiD is small, and performance in other countries and populations is unknown.
 - **No patient IDs.** APTOS does not say which images belong to the same patient, so two eyes of one patient may be in different splits. This could make the test score optimistic, and it means results are per image, not per patient.
 - **Camera shortcut.** Image resolution, and probably the camera, is strongly linked to the grade (Section 3.3). A model that sees only width and height reaches a test QWK of 0.644 and a referable AUC of 0.891 (Section 8.4). The test set shares this link, so part of the reported score may come from the camera.
 - **Label noise.** 37 groups of identical images carry different grades. This limits any model and also makes the evaluation slightly noisy.
@@ -410,14 +489,14 @@ Figure 8 shows, for every grade, one test image the model graded correctly and o
 
 ## 11. Conclusion and future work
 
-A pretrained EfficientNet-B3, fine-tuned as a regression model on carefully preprocessed images, grades diabetic retinopathy with a test QWK of 0.896 (95% CI 0.870 to 0.918) and detects referable DR with an AUC of 0.971 (0.959 to 0.983). On validation it was clearly better than a CNN trained from scratch, a pretrained ResNet50 and a frozen backbone. The other design choices (DenseNet121, gradual unfreezing, classification head, constant learning rate, no dropout) could not be separated from it. Image size alone reaches a QWK of 0.644, so part of the result may be a camera effect, and only data from other cameras can settle that. Checking the data also found label noise, a preprocessing artefact and a failing duplicate detector, and the last two were fixed.
+A pretrained EfficientNet-B3, fine-tuned as a regression model on carefully preprocessed images, grades diabetic retinopathy with a test QWK of 0.896 (95% CI 0.870 to 0.918) and detects referable DR with an AUC of 0.971 (0.959 to 0.983). On validation it was clearly better than a CNN trained from scratch, a pretrained ResNet50 and a frozen backbone. The other design choices (DenseNet121, gradual unfreezing, classification head, constant learning rate, no dropout) could not be separated from it. Image size alone reaches a QWK of 0.644, so part of the result may be a camera effect, and on the external IDRiD dataset the QWK falls to 0.756 (0.719 to 0.790) and the AUC to 0.940 (0.917 to 0.958). The model still ranks images by severity there, but its exact grades are not reliable outside APTOS. Checking the data also found label noise, a preprocessing artefact and a failing duplicate detector, and the last two were fixed.
 
 Planned next steps:
 
 - Repeat the key runs with several random seeds, to measure the variation between training runs.
 - 5-fold cross-validation with an ensemble of the 5 models and test-time augmentation.
 - Uncertainty estimates, so that unsure cases are automatically sent to a specialist.
-- External validation on another dataset (IDRiD) taken with a different camera.
+- External validation on larger datasets from other countries, and training on several sources to reduce the camera effect.
 - A small web demo for research use.
 
 ## 12. Course outline mapping
@@ -429,7 +508,7 @@ Planned next steps:
 | Unit 5: CNNs and modern CNNs | Scratch CNN with BatchNorm (E1); ResNet50 vs DenseNet121 vs EfficientNet-B3 (E2) (Sections 6.1, 7.1). |
 | Unit 6: Transfer learning and fine-tuning | Frozen vs full vs gradual fine-tuning (E3), BatchNorm handling when frozen (Section 7.2). |
 
-*Table 17. How the project covers the course units.*
+*Table 20. How the project covers the course units.*
 
 ## 13. Glossary
 
@@ -449,7 +528,7 @@ Planned next steps:
 | ROC-AUC | How well a score separates two groups, from 0.5 (random) to 1.0 (perfect). |
 | Grad-CAM | A heatmap showing which image regions most influenced the network's output. |
 
-*Table 18. Glossary.*
+*Table 21. Glossary.*
 
 ## 14. Implementation notes
 
@@ -459,7 +538,7 @@ Details that are not covered above but matter when reading or re-running the cod
 - **Configs.** Each experiment file inherits from `configs/base.yaml` and lists only what it changes, so the file shows exactly what the experiment tests.
 - **Weight decay** is not applied to biases, BatchNorm parameters or the GeM exponent.
 - **Early stopping with gradual unfreezing** starts counting only when the whole network is trainable. Otherwise the run could stop before the backbone is ever fine-tuned.
-- **Test set handling.** In `--final` mode the training loop logs training metrics only. The test set is predicted once after training, with the cut points fixed beforehand, and no setting was changed afterwards. The Grad-CAM figure was redrawn later from the saved model to fix its layout.
+- **Test set handling.** In `--final` mode the training loop logs training metrics only. The test set is predicted once after training, with the cut points fixed beforehand, and no setting was changed afterwards. For the IDRiD check (Section 8.5) the test images were predicted again with the same model, only to confirm that the outputs are identical. The Grad-CAM figure was redrawn later from the saved model to fix its layout.
 - **Cross-validation folds.** `data/splits/folds.csv` holds 5 group-aware folds. They are prepared but not used in the results of this report.
 - **Notebook.** `notebooks/01_eda.py` is the source; `tools/py_to_ipynb.py` converts it, and the `.ipynb` contains the executed outputs.
 
@@ -476,3 +555,4 @@ Details that are not covered above but matter when reading or re-running the cod
 9. Loshchilov I., Hutter F. SGDR: Stochastic gradient descent with warm restarts (cosine schedule). ICLR, 2017.
 10. Cohen J. Weighted kappa: nominal scale agreement with provision for scaled disagreement or partial credit. Psychological Bulletin, 70(4), 1968.
 11. Selvaraju R. R. et al. Grad-CAM: Visual explanations from deep networks via gradient-based localization. ICCV, 2017.
+12. Porwal P., Pachade S., Kamble R., Kokare M., Deshmukh G., Sahasrabuddhe V., Meriaudeau F. Indian Diabetic Retinopathy Image Dataset (IDRiD): A Database for Diabetic Retinopathy Screening Research. Data, 3(3):25, 2018. https://doi.org/10.3390/data3030025 (dataset: https://doi.org/10.21227/H25W98, CC BY 4.0)
