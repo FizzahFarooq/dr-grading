@@ -1,0 +1,5 @@
+17:17:08 | INFO | checkpoint /kaggle/input/notebooks/fizzahfarooq/dr-grading-phase6-final/results/runs/final/best.pt (epoch 8) on cuda
+17:18:18 | INFO | sanity check: {'n_images': 547, 'images_with_identical_preprocessing': 547, 'max_abs_output_diff': 5.000000014021566e-08, 'mean_abs_output_diff': 1.2596597171285642e-08, 'tolerance': 0.01, 'changed_grades': 0, 'device': 'Tesla T4', 'passed': True}
+17:19:16 | INFO | 516 IDRiD images | sizes {(4288, 2848): 516} | empty masks 0
+17:20:14 | INFO | copies of APTOS images: 0 | highest similarity to APTOS 0.5539000034332275 | IDRiD groups 510
+17:20:17 | INFO | IDRiD predictions saved

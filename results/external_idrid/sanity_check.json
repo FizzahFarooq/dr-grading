@@ -1,0 +1,10 @@
+{
+  "n_images": 547,
+  "images_with_identical_preprocessing": 547,
+  "max_abs_output_diff": 5.000000014021566e-08,
+  "mean_abs_output_diff": 1.2596597171285642e-08,
+  "tolerance": 0.01,
+  "changed_grades": 0,
+  "device": "Tesla T4",
+  "passed": true
+}
