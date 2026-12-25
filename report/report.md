@@ -4,15 +4,17 @@
 
 > Research and educational project. Not a medical device. Not for diagnosis.
 
-All numbers are generated from `results/` by `tools/build_report.js`.
+All results come from files in `results/`. The confidence intervals and the image-size baseline are produced by `python -m src.robustness` (`results/robustness.json`, `results/tables/robustness.md`).
 
 ## 1. Summary
 
-This project builds a deep learning system that looks at a photograph of the back of the eye (a **fundus photograph**) and grades **diabetic retinopathy (DR)** on the standard 5-level scale, from 0 (no DR) to 4 (proliferative DR). It also answers the clinical yes/no question: does this patient need to be **referred** to an eye specialist (grade 2 or higher)?
+This project builds a deep learning system that looks at a photograph of the back of the eye (a **fundus photograph**) and grades **diabetic retinopathy (DR)** on the standard 5-level scale, from 0 (no DR) to 4 (proliferative DR). It also answers the clinical yes/no question: does this eye need to be **referred** to a specialist (grade 2 or higher)?
 
-The data is the public **APTOS 2019** dataset (3,662 labelled images). Five controlled experiments compare a CNN trained from scratch, three modern pretrained CNNs, three transfer-learning strategies, a classification versus a regression output, and two training choices. The best model, **EfficientNet-B3** fine-tuned as a regression model, reached a quadratic weighted kappa (QWK) of **0.896** on a held-out test set that was used only once. For the referral decision it reached a sensitivity of **91.1%**, a specificity of **91.6%** and an ROC-AUC of **0.971**.
+The data is the public **APTOS 2019** dataset (3,662 labelled images). Five controlled experiments compare a CNN trained from scratch, three modern pretrained CNNs, three transfer-learning strategies, a classification versus a regression output, and two training choices. The best model, **EfficientNet-B3** fine-tuned as a regression model, reached a quadratic weighted kappa (QWK) of **0.896** (95% CI 0.870 to 0.918) on a held-out test set that was predicted only once. For the referral decision it reached a sensitivity of **91.1%** (86.8% to 94.9%), a specificity of **91.6%** (88.6% to 94.5%) and an ROC-AUC of **0.971** (0.959 to 0.983).
 
-The report is also honest about what did **not** work: the method given in the project plan for finding duplicate images failed on this data and was replaced; the dataset contains a camera-related shortcut; and the heatmaps show that for the most severe grade the model often looks at the edge of the retina instead of at lesions.
+These scores need one important warning. A simple model that sees **only the width and height of the image file** already reaches a test QWK of 0.644 and a referable ROC-AUC of 0.891. Image size stands for the camera, so part of the score of the deep network may come from recognising the camera and not from recognising disease.
+
+The report also covers what did **not** work: perceptual hashing, a common method for finding duplicate images, failed on this data and was replaced; the dataset contains a camera-related shortcut; and in several heatmaps, most clearly for the most severe grade, the model responds to the edge of the retina instead of to visible lesions.
 
 **Disclaimer:** this is a research and educational project. It is not a medical device and must not be used for diagnosis.
 
@@ -79,7 +81,7 @@ The images come in 17 different resolutions, probably because different cameras 
 
 *Figure 2. Grade mix inside each image resolution (each row adds up to 100%).*
 
-Why this matters: a neural network could learn **which camera** took the photo instead of **which lesions** are visible, and still get a good score. A random split does not remove this, because the test images come from the same cameras. We cannot fully fix it with this dataset, but we kept it in mind in every later step and we discuss it in Section 9 and Section 10.
+Why this matters: a neural network could learn **which camera** took the photo instead of **which lesions** are visible, and still get a good score. A random split does not remove this, because the test images come from the same cameras. We cannot fully fix it with this dataset, but we measure its size in Section 8.4 and discuss it in Sections 9 and 10.
 
 ## 4. Preprocessing
 
@@ -97,9 +99,11 @@ Why this matters: a neural network could learn **which camera** took the photo i
 
 ### 4.2 A problem we found and fixed
 
-The project plan used the standard Ben Graham formula. When we looked at the result (third column of Figure 3) we saw **grey bands** where the photo had been cut off and a **bright ring** around the edge of the retina. Their size depends on how each camera frames the eye, so they would have made the camera shortcut of Section 3.3 even easier to learn.
+The first version used the standard Ben Graham formula. When we looked at the result (third column of Figure 3) we saw **grey bands** where the photo had been cut off and a **bright ring** around the edge of the retina. Their size depends on how each camera frames the eye, so they would have made the camera shortcut of Section 3.3 even easier to learn.
 
-The fix is called a **masked** Ben Graham: the blurred average is computed only from retina pixels (blur of image×mask divided by blur of mask). In the middle of the retina the result is identical to the original formula; at the edge the halo disappears (fourth column of Figure 3).
+The fix is called a **masked** Ben Graham: the blurred average is computed only from retina pixels (blur of image×mask divided by blur of mask). In the middle of the retina the result is identical to the original formula; at the edge the halo disappears (fourth column of Figure 3). The mask itself is the largest bright connected region inside the image area, with holes filled and 2 pixels shaved off its rim, because some retinas are slightly smaller than the photographed disc.
+
+One camera cue is known to remain: some cameras burn a small notch into the edge of the retina, and it survives preprocessing.
 
 ## 5. Duplicates and data splits
 
@@ -109,7 +113,7 @@ If the same eye photo appears twice and one copy lands in training and the other
 
 ### 5.2 Finding duplicates
 
-The plan suggested a perceptual hash (pHash). On this data it **failed**: it gave identical hashes to photos of different eyes, because almost all fundus photos share the same rough layout (an orange disc with a bright spot on one side). It also chained 286 unrelated images into a single "duplicate" group.
+The first attempt used a perceptual hash (pHash). On this data it **failed**: it gave identical hashes to photos of different eyes, because almost all fundus photos share the same rough layout (an orange disc with a bright spot on one side). At a Hamming distance of 4 or less it also chained 392 images into a single "duplicate" group (`results/tables/dedup_threshold_sweep.csv`).
 
 We replaced it with a comparison of **blood-vessel patterns**, which are unique to every eye, like a fingerprint. Each enhanced image is shrunk to 64 × 64 pixels and compared with every other image (correlation over retina pixels only). Figure 4 shows a very clean result: true copies have a similarity of about 1.00, while every other image's closest match is at most 0.71.
 
@@ -117,7 +121,7 @@ We replaced it with a comparison of **blood-vessel patterns**, which are unique 
 
 *Figure 4. For each image, the similarity to its most similar other image. True duplicates sit alone on the far right.*
 
-With a threshold of 0.75 (inside the empty gap) we found **131 duplicate groups containing 270 images**; the largest group has 4 images. In **37 of these groups the same picture has different grades** (for example 2 and 4). This is label noise in the dataset itself: no model can be right on both copies, which limits the best possible score.
+With a threshold of 0.75 (inside the empty gap) we found **131 duplicate groups containing 270 images**; the largest group has 4 images. In **37 of these groups the same picture has different grades** (for example 2 and 4). This is label noise in the dataset itself: no model can be right on both copies, which limits the best possible score. All images are kept. Mirrored or rotated copies would not be detected by this method.
 
 ### 5.3 The splits
 
@@ -129,7 +133,9 @@ With a threshold of 0.75 (inside the empty gap) we found **131 duplicate groups 
 
 *Table 3. The fixed data splits.*
 
-The split is **stratified** by grade and by camera resolution, and **group-aware** (duplicate groups never cross splits; this is checked automatically). Because a single random split drifted (validation had 42% instead of 49% grade 0), 50 random seeds were tried and the split whose grade and camera mix was closest to the whole dataset was kept. The largest difference in any grade share is now **1.58 percentage points**. This choice uses only label counts, never model results, so it cannot leak information.
+The split is **stratified** by grade and by camera resolution, and **group-aware** (duplicate groups never cross splits; this is checked automatically). Because a single random split can drift away from the overall grade mix, 50 random seeds were tried and the split whose grade and camera mix was closest to the whole dataset was kept. The largest difference in any grade share is now **1.58 percentage points**. This choice uses only label counts, never model results, so it cannot leak information about model performance.
+
+**What the split cannot guarantee:** APTOS has no patient IDs. The two eyes of one patient, or two visits of the same patient, may therefore be in different splits. Only copies of the same photo are controlled.
 
 ## 6. Methods
 
@@ -168,7 +174,7 @@ The grades are **ordered**: predicting 3 when the truth is 4 is a smaller mistak
 | Epochs | Maximum 10, early stopping after 3 epochs without improvement | Course time budget; stops when validation QWK stops improving. |
 | Augmentation | Flips, rotation up to 180°, small shifts/zoom, mild brightness/contrast | The retina looks valid at any rotation. No colour changes: colour carries medical meaning. |
 | Hardware | Kaggle notebook, NVIDIA Tesla T4 GPU, mixed precision | Free GPU; mixed precision is faster and uses less memory. |
-| Reproducibility | Fixed random seed 42, all settings in YAML files | Every run can be repeated exactly. |
+| Reproducibility | Fixed random seed 42, all settings in YAML files | Runs can be repeated closely; some GPU operations are not fully deterministic. |
 
 *Table 5. Training setup used in all experiments (unless the experiment changes it).*
 
@@ -177,15 +183,17 @@ The grades are **ordered**: predicting 3 when the truth is 4 is a smaller mistak
 - **Quadratic weighted kappa (QWK)** is the main metric. It measures agreement between predicted and true grades, where a mistake costs more the further it is from the truth (squared distance), and it corrects for agreement by chance. 1 means perfect agreement and 0 means chance level. It was also the official metric of the APTOS competition.
 - **Accuracy:** share of images with exactly the right grade.
 - **Macro-F1:** the average F1 score over the 5 grades, so rare grades count as much as common ones.
-- **Referable DR sensitivity:** of all patients who need referral, the share the model catches. Missing them is the most dangerous error.
-- **Referable DR specificity:** of all patients who do not need referral, the share correctly left alone.
+- **Referable DR sensitivity:** of all images with referable DR, the share the model catches. Missing them is the most dangerous error.
+- **Referable DR specificity:** of all images without referable DR, the share correctly not referred.
 - **ROC-AUC:** the chance that a random referable image gets a higher score than a random non-referable one (1.0 = perfect, 0.5 = guessing).
 
 All model choices are made on the **validation** set. The **test** set is touched exactly once, for the final model. A further detail: cut points tuned on the validation images and scored on the same images would look better than they are, so tuned cut points are always scored on the other half of the validation set ("cross-fitting").
 
+**Confidence intervals.** All 95% intervals are bootstrap percentile intervals with 2,000 resamples and a fixed seed. Whole duplicate groups are resampled, because copies of one photo are not independent. To compare two runs, both are scored on the same resampled validation images and the difference is taken each time (a **paired** bootstrap). These intervals describe the uncertainty from having a limited number of images. They do **not** include the variation between training runs: every configuration was trained with a **single seed**.
+
 ## 7. Experiments and results
 
-All numbers in this section are on the **validation set (548 images)**. Each experiment changes one thing and keeps everything else fixed. Every run trained for at most 10 epochs.
+All numbers in this section are on the **validation set (548 images)**. Each experiment changes one thing and keeps everything else fixed. Every run trained for at most 10 epochs with one seed. Section 7.5 compares the selected run with every other run using paired confidence intervals.
 
 ### 7.1 E1 and E2: scratch CNN versus pretrained CNNs
 
@@ -198,8 +206,8 @@ All numbers in this section are on the **validation set (548 images)**. Each exp
 
 *Table 6. E1 and E2 (full fine-tuning, regression head).*
 
-- **Transfer learning clearly helps:** the best pretrained model reaches QWK 0.917 versus 0.863 for the network trained from scratch, and its accuracy is about 13 points higher.
-- **EfficientNet-B3 is the best backbone** on every main metric, with less than half the parameters of ResNet50. Its balanced scaling of resolution and width suits small lesions in 384-pixel images.
+- **The selected pretrained model beats the scratch CNN:** QWK 0.917 versus 0.863, a difference of 0.054 (95% CI 0.035 to 0.075). Pretraining and architecture change together here, so the gap is not due to pretraining alone.
+- **EfficientNet-B3 has the highest validation score** and was selected. It is ahead of ResNet50 (difference 0.040, CI 0.020 to 0.060), with less than half the parameters. Its lead over DenseNet121 is not established (0.012, CI -0.003 to 0.027).
 - The scratch CNN was still improving at epoch 10, so it was limited by the 10-epoch budget (underfitting).
 
 ### 7.2 E3: transfer-learning strategy (EfficientNet-B3)
@@ -212,9 +220,9 @@ All numbers in this section are on the **validation set (548 images)**. Each exp
 
 *Table 7. E3: how much of the pretrained network is trained.*
 
-- **Frozen:** only the head is trained; the pretrained backbone is a fixed feature extractor. Clearly the worst: ImageNet features alone are not enough for enhanced eye photos.
-- **Gradual unfreezing:** epochs 1–2 head only, epochs 3–4 also the last backbone stage, from epoch 5 everything. Close, but under the 10-epoch budget the whole network is trained for only 6 epochs.
-- **Full fine-tuning** (everything trainable from the start, with a smaller learning rate for the backbone) is the best and is kept.
+- **Frozen:** only the head is trained; the pretrained backbone is a fixed feature extractor. Clearly the worst (full fine-tuning is 0.086 higher, CI 0.058 to 0.113): ImageNet features alone are not enough for enhanced eye photos.
+- **Gradual unfreezing:** epochs 1–2 head only, epochs 3–4 also the last backbone stage, from epoch 5 everything. Not distinguishable from full fine-tuning (difference 0.013, CI -0.002 to 0.027), and under the 10-epoch budget the whole network is trained for only 6 epochs.
+- **Full fine-tuning** (everything trainable from the start, with a smaller learning rate for the backbone) had the highest score and is kept.
 - When a backbone is frozen, its BatchNorm layers are also kept in evaluation mode; otherwise their statistics would silently keep changing.
 
 ### 7.3 E4: regression versus classification
@@ -226,7 +234,7 @@ All numbers in this section are on the **validation set (548 images)**. Each exp
 
 *Table 8. E4: one output number versus five class probabilities.*
 
-Regression has the higher QWK (the main metric), while classification is slightly better at hitting the exact grade (accuracy 0.843 vs 0.836). This matches the theory: regression is trained to keep predictions close to the truth, which is what QWK rewards. The classification model also overfitted sooner (Section 7.5). Tuned cut points did not help regression once they were scored fairly (cross-fitted QWK 0.914 vs 0.917 with simple rounding), so the final model uses plain rounding.
+Regression has the higher QWK in this run, while classification has the higher accuracy (0.843 vs 0.836). The QWK difference is 0.009 with a CI of -0.006 to 0.024, so **regression is not proven better**. It was kept because it had the highest validation QWK and because it respects the order of the grades. The classification model overfitted sooner in this run (Section 7.6). Tuned cut points did not help regression once they were scored fairly (cross-fitted QWK 0.914 vs 0.917 with simple rounding), so the final model uses plain rounding.
 
 ### 7.4 E5: training choices
 
@@ -238,11 +246,26 @@ Regression has the higher QWK (the main metric), while classification is slightl
 
 *Table 9. E5: learning-rate schedule and dropout.*
 
-Both alternatives scored lower. Without the cosine decay the model kept learning the training images while getting worse on validation. Without dropout the validation curve was noisier.
+Both alternatives scored slightly lower, but neither difference is established: 0.011 against the constant learning rate (CI -0.004 to 0.024) and 0.011 against no dropout (CI -0.003 to 0.025). **Cosine decay and dropout 0.3 are not proven better.** They were kept because nothing suggested that removing them helps.
 
-**Important caveat:** all differences in E4 and E5 are about 0.01 QWK from a single run on 548 images. That is about as large as the random variation between two identical runs. The honest conclusion is "no evidence that the alternatives help", not "proven worse". Repeating runs with several seeds is planned future work.
+### 7.5 How certain are the differences?
 
-### 7.5 Learning curves: underfitting or overfitting?
+| Selected run minus | QWK difference | 95% CI (paired bootstrap) | CI excludes 0 |
+|---|---|---|---|
+| E1 Scratch CNN | +0.054 | +0.035 to +0.075 | yes |
+| E2 ResNet50 | +0.040 | +0.020 to +0.060 | yes |
+| E2 DenseNet121 | +0.012 | -0.003 to +0.027 | no |
+| E3 Frozen backbone | +0.086 | +0.058 to +0.113 | yes |
+| E3 Gradual unfreezing | +0.013 | -0.002 to +0.027 | no |
+| E4 Classification head | +0.009 | -0.006 to +0.024 | no |
+| E5 Constant learning rate | +0.011 | -0.004 to +0.024 | no |
+| E5 Dropout 0.0 | +0.011 | -0.003 to +0.025 | no |
+
+*Table 10. Validation QWK of EfficientNet-B3 (full fine-tuning, regression, cosine, dropout 0.3) minus each other run.*
+
+Three differences are clear on this validation set: against the scratch CNN, ResNet50 and the frozen backbone. The other five are too small to separate from chance. Two things make even these intervals optimistic. Every run used one seed, so the variation between training runs is not included. The reference run was also chosen because it scored highest on these same images, which favours it slightly.
+
+### 7.6 Learning curves: underfitting or overfitting?
 
 A learning curve plots the score on training and validation images after every epoch. If both are still rising, the model is **underfitting** (it needs more training or capacity). If the training score keeps rising while validation stalls or falls, the model is **overfitting** (it memorises the training images). Validation loss is often below training loss here because training images are augmented and dropout is only active during training.
 
@@ -258,7 +281,7 @@ A learning curve plots the score on training and validation images after every e
 | E5 Constant LR | 0.934 / 0.892 | Overfitting: the gap grows after epoch 6, validation falls. |
 | E5 Dropout 0.0 | 0.935 / 0.905 | Mild overfitting, noisy validation. |
 
-*Table 10. Learning-curve diagnosis for every run.*
+*Table 11. Learning-curve diagnosis for every run.*
 
 ![Figure 5. Learning curves of the selected model (EfficientNet-B3, regression).](../results/runs/e2_efficientnet_b3/curves.png)
 
@@ -272,22 +295,24 @@ A learning curve plots the score on training and validation images after every e
 
 ### 8.1 The final model
 
-The best validation configuration was **EfficientNet-B3, full fine-tuning, regression head, cosine learning rate, dropout 0.3**. It was trained once more on train and validation together (3,115 images) for 8 epochs, the epoch at which it was best on validation, so no validation set was needed to decide when to stop. Training took 7.1 minutes. Then the test set (547 images, never used before) was predicted **once**.
+The configuration with the highest validation QWK was **EfficientNet-B3, full fine-tuning, regression head, cosine learning rate, dropout 0.3**. It was trained once more on train and validation together (3,115 images) for 8 epochs, the epoch at which it was best on validation, so no validation set was needed to decide when to stop. Training took 7.1 minutes. Then the test set (547 images, never used before) was predicted **once**.
 
 ### 8.2 Test results
 
-| Metric | Test result | Meaning |
-|---|---|---|
-| QWK | 0.896 | Strong agreement with the specialists' grades (validation was 0.917). |
-| Accuracy | 78.6% | Images with exactly the right grade. |
-| Macro-F1 | 0.639 | Lower, because the rare grades are harder. |
-| Referable DR sensitivity | 91.1% | 205 of 225 patients who need referral were caught; 20 were missed. |
-| Referable DR specificity | 91.6% | 295 of 322 patients without referable DR were correctly not referred. |
-| Referable DR ROC-AUC | 0.971 | Very good separation of referable and non-referable eyes. |
+| Metric | Test result | 95% CI | Meaning |
+|---|---|---|---|
+| QWK | 0.896 | 0.870 to 0.918 | Strong agreement with the specialists' grades (validation was 0.917). |
+| Accuracy | 78.6% | 75.0% to 82.1% | Images with exactly the right grade. |
+| Macro-F1 | 0.639 | not computed | Lower, because the rare grades are harder. |
+| Referable DR sensitivity | 91.1% | 86.8% to 94.9% | 205 of 225 images with referable DR were caught; 20 were missed. |
+| Referable DR specificity | 91.6% | 88.6% to 94.5% | 295 of 322 images without referable DR were correctly not referred. |
+| Referable DR ROC-AUC | 0.971 | 0.959 to 0.983 | Very good separation of referable and non-referable images. |
 
-*Table 11. Final model on the held-out test set (used once).*
+*Table 12. Final model on the held-out test set (predicted once; the intervals are computed from the saved predictions).*
 
-The test QWK is 0.021 lower than on validation. This is expected: the validation set was used to pick the best of many runs, so its score is slightly optimistic. The test score is the honest estimate.
+These are counts of **images**, not patients: APTOS has no patient IDs.
+
+The test QWK is 0.021 lower than on validation. Some drop is expected, because the validation set was used to pick the best of many runs. The test score is the fairer estimate for images from the same source, but it shares the camera shortcut (Section 8.4).
 
 ### 8.3 Where the mistakes are
 
@@ -299,7 +324,7 @@ The test QWK is 0.021 lower than on validation. This is expected: the validation
 | 3 Severe | 0 | 2 | 7 | 22 | 3 |
 | 4 Proliferative | 0 | 2 | 9 | 17 | 15 |
 
-*Table 12. Confusion matrix on the test set (rows = true grade, columns = predicted grade).*
+*Table 13. Confusion matrix on the test set (rows = true grade, columns = predicted grade).*
 
 | Grade | Precision | Recall | Test images |
 |---|---|---|---|
@@ -309,10 +334,10 @@ The test QWK is 0.021 lower than on validation. This is expected: the validation
 | 3 Severe | 0.338 | 0.647 | 34 |
 | 4 Proliferative | 0.833 | 0.349 | 43 |
 
-*Table 13. Precision (how often a predicted grade is right) and recall (how many of the true cases are found) per grade.*
+*Table 14. Precision (how often a predicted grade is right) and recall (how many of the true cases are found) per grade.*
 
-- **Grade 0 is handled very well** (recall 0.96, precision 0.99): healthy eyes are rarely sent to a specialist by mistake.
-- **Almost all mistakes are one grade away** from the truth, which is why QWK stays high.
+- **Grade 0 is handled very well** (recall 0.96, precision 0.99): healthy eyes are rarely graded as diseased.
+- **Most mistakes are one grade away** from the truth, which is why QWK stays high.
 - **Grade 4 is the weak spot:** only 35% of proliferative cases are graded 4; most are called 3 or 2. They are still referred (grade 2 or higher), so for the referral decision this error is less harmful.
 - **Grade 3 is over-predicted** (precision 0.34): many grade-2 and grade-4 eyes are called severe. With only 193 Severe images in the whole dataset, this class is the hardest to learn.
 
@@ -320,11 +345,39 @@ The test QWK is 0.021 lower than on validation. This is expected: the validation
 
 *Figure 7. ROC curve for referable DR on the test set.*
 
+### 8.4 How much could come from the camera?
+
+To measure the shortcut of Section 3.3 directly, two random forests (500 trees, at least 5 images per leaf) were trained on train and validation using **only the width and height** of each original image. They never see a pixel.
+
+| Model | Test QWK | Referable ROC-AUC |
+|---|---|---|
+| Image size only | 0.644 | 0.891 |
+| Final model | 0.896 | 0.971 |
+
+*Table 15. A baseline that sees only the image size, compared with the final model.*
+
+The final model is clearly above this baseline, so it uses more than the image size. But the baseline is far above chance (QWK 0, AUC 0.5). **Part of the final score may come from the camera shortcut**, and this dataset cannot tell us how much. The network receives resized 384 × 384 images, so it does not see the size itself, but it can still pick up camera traces such as framing, sharpness and colour.
+
+A second check looks at the test QWK **inside** each resolution group, where image size gives little or no help:
+
+| Resolution | Images | Images per grade 0 / 1 / 2 / 3 / 4 | QWK |
+|---|---|---|---|
+| 1050x1050 | 151 | 136 / 2 / 10 / 0 / 3 | 0.899 |
+| 2416x1736 | 103 | 3 / 39 / 42 / 10 / 9 | 0.632 |
+| 2588x1958 | 86 | 36 / 6 / 23 / 9 / 12 | 0.873 |
+| 3216x2136 | 57 | 0 / 3 / 43 / 7 / 4 | 0.551 |
+| 819x614 | 33 | 32 / 1 / 0 / 0 / 0 | 1.000 |
+| other (mixed sizes) | 32 | 3 / 8 / 10 / 6 / 5 | 0.706 |
+
+*Table 16. Test QWK per resolution group (at least 25 test images and more than one grade).*
+
+In 2588x1958, which contains every grade in useful numbers, the QWK stays high (0.873). That suggests the model does read disease signs. In 2416x1736 and 3216x2136 it is much lower (0.632 and 0.551). These numbers must be read with care: the groups are small, and QWK also drops when a group contains mostly one or two neighbouring grades, even if the model is equally good. The perfect score for 819x614 rests on a single image that is not grade 0 and means very little.
+
 ## 9. Explainability: where does the model look?
 
 **Grad-CAM** creates a heatmap of the image regions that pushed the model's output up. It uses the gradients flowing into the last convolutional layer of EfficientNet-B3 (a 12 × 12 grid, enlarged to the image size, so the maps are coarse). Red means strong influence, blue means little. For the regression model, red therefore means "this region makes the model think the disease is more severe".
 
-Figure 8 shows, for every grade, one test image the model graded correctly and one it got wrong (chosen at random with a fixed seed).
+Figure 8 shows, for every grade, one test image the model graded correctly and one it got wrong (chosen at random with a fixed seed). The target layer is `conv_head`, the last convolution before pooling, and the heatmap is masked to the retina.
 
 ![Figure 8a. Grad-CAM, grades 0 and 1 (left: original retina, middle: model input, right: heatmap; red = pushes the predicted grade up).](../results/figures/gradcam_grid_grades01.png)
 
@@ -338,45 +391,45 @@ Figure 8 shows, for every grade, one test image the model graded correctly and o
 
 *Figure 8c. Grad-CAM, grade 4.*
 
-**What we see, honestly:**
+**What we see:** (only 10 images, so these are impressions and not measurements)
 
 - **Healthy eye (grade 0, correct):** almost no heat, and the output is close to 0. This is the expected behaviour.
-- **Grades 1–3:** heat often falls on areas with lesions, for example clusters of bright exudates. This is encouraging.
+- **Grades 1–3: mixed.** In some examples part of the heat falls on visible lesions, such as clusters of bright exudates. In others it does not: for the correctly graded Moderate image the strongest heat is at the top and bottom border, not on the exudates in the centre.
 - **Grade 4 and the severe→proliferative error:** the heat often runs along the **edge of the retina**. This could be real lesions in the periphery, but it is also what a model using camera or border cues (Section 3.3) would do. We cannot rule out a shortcut.
 - Grad-CAM is a coarse, approximate tool. It shows where the model is sensitive, not why, and it cannot prove that the reasoning is medically correct.
 
 ## 10. Limitations and ethics
 
 - **One data source.** All images come from one hospital network in India. Performance on other cameras and populations is unknown (external validation is future work).
-- **Camera shortcut.** Image resolution, and probably the camera, is strongly linked to the grade (Section 3.3). The test set shares this link, so the test score may be optimistic.
+- **No patient IDs.** APTOS does not say which images belong to the same patient, so two eyes of one patient may be in different splits. This could make the test score optimistic, and it means results are per image, not per patient.
+- **Camera shortcut.** Image resolution, and probably the camera, is strongly linked to the grade (Section 3.3). A model that sees only width and height reaches a test QWK of 0.644 and a referable AUC of 0.891 (Section 8.4). The test set shares this link, so part of the reported score may come from the camera.
 - **Label noise.** 37 groups of identical images carry different grades. This limits any model and also makes the evaluation slightly noisy.
-- **Single runs.** Each experiment was run once. Differences of about 0.01 QWK are within random variation.
+- **Single seed.** Every configuration was trained once. The confidence intervals cover the choice of images, not the variation between training runs. Regression, cosine decay, dropout 0.3, full over gradual fine-tuning, and EfficientNet-B3 over DenseNet121 are choices, not proven improvements (Table 10).
 - **Short training.** At most 10 epochs per run; some models (scratch CNN, DenseNet) were still improving.
 - **Ethics.** A missed referral can cost a patient their sight. A system like this must only support, never replace, a qualified specialist, and must be validated clinically before any use. This project is not a medical device.
 
 ## 11. Conclusion and future work
 
-A pretrained EfficientNet-B3, fine-tuned as a regression model on carefully preprocessed images, grades diabetic retinopathy with a test QWK of 0.896 and detects referable DR with an AUC of 0.971. The experiments show that transfer learning gives the largest gain, that the whole network should be fine-tuned, and that treating the grade as a number fits the ordered scale. Just as important, careful checking of the data found a camera shortcut, label noise, a preprocessing artefact and a failing duplicate detector, and the last two were fixed.
+A pretrained EfficientNet-B3, fine-tuned as a regression model on carefully preprocessed images, grades diabetic retinopathy with a test QWK of 0.896 (95% CI 0.870 to 0.918) and detects referable DR with an AUC of 0.971 (0.959 to 0.983). On validation it was clearly better than a CNN trained from scratch, a pretrained ResNet50 and a frozen backbone. The other design choices (DenseNet121, gradual unfreezing, classification head, constant learning rate, no dropout) could not be separated from it. Image size alone reaches a QWK of 0.644, so part of the result may be a camera effect, and only data from other cameras can settle that. Checking the data also found label noise, a preprocessing artefact and a failing duplicate detector, and the last two were fixed.
 
 Planned next steps:
 
-- Repeat the key runs with 3 random seeds and add bootstrap confidence intervals.
+- Repeat the key runs with several random seeds, to measure the variation between training runs.
 - 5-fold cross-validation with an ensemble of the 5 models and test-time augmentation.
 - Uncertainty estimates, so that unsure cases are automatically sent to a specialist.
 - External validation on another dataset (IDRiD) taken with a different camera.
-- A simple baseline that sees only the image size, to measure the camera shortcut directly.
 - A small web demo for research use.
 
 ## 12. Course outline mapping
 
 | Course unit | Where it appears in this project |
 |---|---|
-| Unit 2: Practical ANN training | Warm-up + cosine learning rate, batch size, weight decay, dropout, early stopping, learning-curve diagnosis (Sections 6.3, 7.4, 7.5). |
+| Unit 2: Practical ANN training | Warm-up + cosine learning rate, batch size, weight decay, dropout, early stopping, learning-curve diagnosis (Sections 6.3, 7.4, 7.6). |
 | Unit 4: Deep learning computation | Custom nn.Module blocks, custom GeM layer with a learnable parameter, custom head, parameter groups with different learning rates, GPU and mixed precision (Sections 6.1, 6.3). |
 | Unit 5: CNNs and modern CNNs | Scratch CNN with BatchNorm (E1); ResNet50 vs DenseNet121 vs EfficientNet-B3 (E2) (Sections 6.1, 7.1). |
 | Unit 6: Transfer learning and fine-tuning | Frozen vs full vs gradual fine-tuning (E3), BatchNorm handling when frozen (Section 7.2). |
 
-*Table 14. How the project covers the course units.*
+*Table 17. How the project covers the course units.*
 
 ## 13. Glossary
 
@@ -396,9 +449,21 @@ Planned next steps:
 | ROC-AUC | How well a score separates two groups, from 0.5 (random) to 1.0 (perfect). |
 | Grad-CAM | A heatmap showing which image regions most influenced the network's output. |
 
-*Table 15. Glossary.*
+*Table 18. Glossary.*
 
-## 14. References
+## 14. Implementation notes
+
+Details that are not covered above but matter when reading or re-running the code.
+
+- **Compute.** The development PC has no NVIDIA GPU, so preprocessing and training ran on Kaggle (Tesla T4). The data stays on Kaggle. `results/env/` records the package versions, and `requirements.txt` is pinned to them.
+- **Configs.** Each experiment file inherits from `configs/base.yaml` and lists only what it changes, so the file shows exactly what the experiment tests.
+- **Weight decay** is not applied to biases, BatchNorm parameters or the GeM exponent.
+- **Early stopping with gradual unfreezing** starts counting only when the whole network is trainable. Otherwise the run could stop before the backbone is ever fine-tuned.
+- **Test set handling.** In `--final` mode the training loop logs training metrics only. The test set is predicted once after training, with the cut points fixed beforehand, and no setting was changed afterwards. The Grad-CAM figure was redrawn later from the saved model to fix its layout.
+- **Cross-validation folds.** `data/splits/folds.csv` holds 5 group-aware folds. They are prepared but not used in the results of this report.
+- **Notebook.** `notebooks/01_eda.py` is the source; `tools/py_to_ipynb.py` converts it, and the `.ipynb` contains the executed outputs.
+
+## 15. References
 
 1. Asia Pacific Tele-Ophthalmology Society (APTOS). APTOS 2019 Blindness Detection. Kaggle competition, 2019. https://www.kaggle.com/c/aptos2019-blindness-detection
 2. Wilkinson C. P. et al. Proposed international clinical diabetic retinopathy and diabetic macular edema disease severity scales. Ophthalmology, 110(9), 2003.
