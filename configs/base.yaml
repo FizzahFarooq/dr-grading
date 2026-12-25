@@ -15,7 +15,7 @@ paths:
 
 data:
   img_size: 384
-  ben_graham: true             # false -> read from 384_raw/ (E5c ablation)
+  ben_graham: true             # false -> read from 384_raw/ (not tested in E1-E5)
   crop_threshold: 7            # intensity threshold for retina crop
   ben_graham_sigma: 10
   ben_graham_weights: [4, -4, 128]     # addWeighted(img, 4, blur, -4, 128)
@@ -34,15 +34,15 @@ split:
   n_folds: 5
   n_bins: 20                   # 20 group-aware bins: 3 -> test, 3 -> val, 14 -> train
   search_trials: 50            # seeds tried; keep the split whose grade/camera mix best matches the data
-  # Duplicates. pHash (spec) proved unreliable on fundus images (identical
-  # hashes for different eyes, see design_decisions.md); it is still computed
+  # Duplicates. pHash proved unreliable on fundus images (identical
+  # hashes for different eyes, see report.md Section 5.2); it is still computed
   # and reported, but groups come from vessel-pattern correlation.
   dedup_method: correlation    # correlation | phash
   phash_max_distance: 4        # used only if dedup_method = phash
   phash_sweep_max: 10          # distances 0..10 are swept and reported
   corr_size: 64                # images compared as corr_size x corr_size grayscale
   corr_min_report: 0.70        # pairs above this are saved and swept
-  corr_threshold: 0.75         # in the empty gap 0.71-0.80 of the NN-similarity histogram (Phase 2 run)
+  corr_threshold: 0.75         # in the empty gap 0.71-0.80 of the NN-similarity histogram
   top_k_resolutions: 8         # resolution groups used for camera-aware stratification
   min_stratum_size: 20         # smaller grade x resolution strata -> grade x "rare"
   mixed_grade_resolutions: ["2416x1736", "2588x1958"]   # within-camera evaluation
@@ -70,10 +70,10 @@ finetune:
     all: 5
 
 train:
-  epochs: 10                   # course scope: max 10 epochs per run
+  epochs: 10                   # compute budget: max 10 epochs per run
   optimizer: adamw
   weight_decay: 1.0e-2
-  lr_schedule: cosine          # cosine | constant (E5a ablation)
+  lr_schedule: cosine          # cosine | constant (tested in E5)
   warmup_epochs: 1
   amp: true
   grad_clip_norm: 1.0

@@ -1,4 +1,4 @@
-"""Grad-CAM heatmaps for the final model (PROJECT_SPEC Section 14, course scope).
+"""Grad-CAM heatmaps for the final model.
 
     python -m src.explain --run final
 

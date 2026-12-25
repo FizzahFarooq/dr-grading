@@ -1,4 +1,4 @@
-"""Models (PROJECT_SPEC Section 8): ScratchCNN, GeM pooling, head, build_model().
+"""Models: ScratchCNN, GeM pooling, head, build_model().
 
 Every model is `DRModel(backbone, head)`:
     backbone: image -> feature map (B, C, H, W)
@@ -16,7 +16,7 @@ import torch.nn.functional as F
 
 
 # --------------------------------------------------------------------------- #
-# Custom layer (Unit 4): Generalised Mean pooling with a learnable exponent
+# Custom layer: Generalised Mean pooling with a learnable exponent
 # --------------------------------------------------------------------------- #
 class GeM(nn.Module):
     """GeM(x) = (mean(x^p))^(1/p) over the spatial dims, with p learned.
@@ -52,7 +52,7 @@ class Head(nn.Module):
 
 
 # --------------------------------------------------------------------------- #
-# Scratch CNN (Unit 5): VGG-style blocks with BatchNorm
+# Scratch CNN: VGG-style blocks with BatchNorm
 # --------------------------------------------------------------------------- #
 class ConvBNReLU(nn.Sequential):
     def __init__(self, c_in: int, c_out: int):

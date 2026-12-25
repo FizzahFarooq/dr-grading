@@ -1,4 +1,4 @@
-"""Split results/figures/gradcam_grid.png into 3 page-sized parts (grades 0-1, 2-3, 4) for the Word report.
+"""Split results/figures/gradcam_grid.png into 3 page-sized parts (grades 0-1, 2-3, 4) for the report.
 
 Row boundaries are found from the white gaps between subplot rows, so a cut never falls inside a row.
 """

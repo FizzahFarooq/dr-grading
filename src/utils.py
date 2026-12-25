@@ -39,7 +39,7 @@ def set_seed(seed: int = 42, deterministic: bool = True) -> None:
 
     ``deterministic=True`` also sets the cuDNN flags. It makes runs repeatable
     at a small speed cost. Some ops can still be non-deterministic on GPU,
-    which is why the key comparisons are repeated over several seeds.
+    so a repeated run may differ slightly.
     """
     random.seed(seed)
     np.random.seed(seed)

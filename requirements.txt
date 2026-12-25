@@ -1,4 +1,4 @@
-# Pinned to the versions recorded on Kaggle in Phase 0
+# Pinned to the versions recorded on Kaggle by the phase0_env_check kernel
 # (results/env/kaggle_env.json, results/env/pip_freeze.txt; Python 3.13, Tesla T4).
 # torch/torchvision were the CUDA 13.0 builds (+cu130) on Kaggle; pick the
 # matching wheel for your platform from pytorch.org if you need GPU support.

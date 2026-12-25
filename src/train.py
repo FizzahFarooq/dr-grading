@@ -1,4 +1,4 @@
-"""Generic training loop (PROJECT_SPEC Section 9).
+"""Generic training loop.
 
     python -m src.train --config configs/<file>.yaml [--smoke-test]
                         [--set model.task=classification ...] [--final]
@@ -37,7 +37,7 @@ from src.utils import (Timer, count_parameters, get_device, get_logger, load_con
 
 
 # --------------------------------------------------------------------------- #
-# Fine-tuning strategy (Unit 6)
+# Fine-tuning strategy
 # --------------------------------------------------------------------------- #
 class StageController:
     """Decides which parts are trainable in each epoch.
@@ -99,7 +99,7 @@ def build_optimizer(model, cfg: dict) -> torch.optim.Optimizer:
 
 
 def lr_factor(step: int, total: int, warmup: int, schedule: str) -> float:
-    """Linear warmup, then cosine decay to 0 (or constant: E5a ablation)."""
+    """Linear warmup, then cosine decay to 0 (or constant, tested in E5)."""
     if step < warmup:
         return (step + 1) / warmup
     if schedule == "constant":

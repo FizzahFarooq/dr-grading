@@ -1,5 +1,5 @@
 # Extras installed on top of the Kaggle Python image at kernel start,
-# pinned to the versions recorded in Phase 0 (results/env/).
+# pinned to the versions recorded by the phase0_env_check kernel (results/env/).
 ImageHash==4.3.2
 grad-cam==1.5.7
 PyYAML==6.0.3

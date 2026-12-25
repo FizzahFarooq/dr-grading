@@ -4,14 +4,14 @@ Steps
 1. Per image: pHash (64 bit) of the cropped image AND a vessel-pattern vector:
    the masked Ben Graham image as a 64x64 grayscale, centred and L2-normalised
    over retina pixels only.
-2. pHash: all pairwise Hamming distances + sweep 0..10 (kept as evidence; the
-   spec's method). Correlation: all pairwise cosine similarities of the vessel
+2. pHash: all pairwise Hamming distances + sweep 0..10 (kept as evidence of
+   why it was not used). Correlation: all pairwise cosine similarities of the vessel
    vectors (one matrix product) + sweep over thresholds.
 3. Duplicate groups by the configured method (default: correlation >=
    `corr_threshold`), via union-find (transitive closure). The largest group
    is reported, because single-link chaining can merge unrelated images.
 4. Stratified *group* split (70/15/15) and 5 CV folds on train+val, stratified
-   on grade x resolution group (camera proxy, see Phase 1 EDA).
+   on grade x resolution group (camera proxy, see notebooks/01_eda.ipynb).
 
 Why not pHash alone: an 8x8 DCT hash captures the rough layout (orange disc,
 bright optic disc on one side), which nearly all fundus photos share. In the
@@ -330,7 +330,7 @@ def main() -> None:
     vecs = np.stack([np.frombuffer(b, dtype=np.float32) for b in vbytes])
     log.info(f"features in {t.seconds:.0f}s")
 
-    # 2a) pHash (spec method, kept as evidence)
+    # 2a) pHash (not used for grouping, kept as evidence)
     ph_pairs = pairs_within(hashes, sc["phash_sweep_max"])
     ph_sweep = sweep(df, ph_pairs, "dist", range(sc["phash_sweep_max"] + 1), ge=False)
     ph_sweep.rename(columns={"threshold": "max_distance"}).to_csv(

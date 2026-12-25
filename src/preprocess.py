@@ -1,11 +1,11 @@
 """Preprocess APTOS fundus photographs and cache them at 384 x 384.
 
-Pipeline per image (PROJECT_SPEC Section 6):
+Pipeline per image:
     read (BGR->RGB) -> crop to retina -> pad to square + circular mask
     -> resize 384 -> [Ben Graham local-contrast enhancement -> re-mask]
 
-Two caches are written, so the E5(c) ablation can switch Ben Graham off
-without re-running anything:
+Two caches are written, so Ben Graham can be switched off
+(data.ben_graham: false) without re-running anything:
     <processed_dir>/384/<id>.png       Ben Graham enhanced (default input)
     <processed_dir>/384_raw/<id>.png   cropped + masked + resized only
 
@@ -29,7 +29,7 @@ from src.utils import Timer, get_logger, load_config, save_json, set_seed
 
 
 # --------------------------------------------------------------------------- #
-# Image operations (pure functions: easy to test and to reuse in the app)
+# Image operations (pure functions: easy to test and reuse)
 # --------------------------------------------------------------------------- #
 def load_rgb(path: str | Path) -> np.ndarray:
     img = cv2.imread(str(path), cv2.IMREAD_COLOR)
@@ -117,7 +117,7 @@ def ben_graham(img: np.ndarray, sigma: float, weights=(4, -4, 128),
     edge this equals the plain version. At the edge, the plain version averages
     in the black background, which creates a bright halo ring and turns black
     padding grey. Its size depends on how each camera frames the eye, which
-    would be a camera shortcut (see Phase 1 EDA).
+    would be a camera shortcut (see notebooks/01_eda.ipynb).
     """
     a, b, gamma = weights
     if mask is None:

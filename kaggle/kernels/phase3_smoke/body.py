@@ -1,4 +1,4 @@
-# Phase 3 acceptance: 4 required smoke tests + 2 strategy checks.
+# Phase 3: smoke tests of the training pipeline (4 model/task combinations + 2 strategy checks).
 runs = [
     "--config configs/e1_scratch_cnn.yaml --smoke-test",
     "--config configs/e1_scratch_cnn.yaml --smoke-test --set model.task=classification",

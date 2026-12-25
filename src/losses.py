@@ -1,4 +1,4 @@
-"""Loss functions (PROJECT_SPEC Section 9).
+"""Loss functions.
 
 regression     -> SmoothL1 on the grade as a number, optionally weighted per
                   sample by its class weight (weighted mean)

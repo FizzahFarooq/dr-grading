@@ -201,7 +201,7 @@ plt.show()
 # ## 5. Sample images per grade (raw, before preprocessing)
 # Random images (seed 42), shown as stored: note the differences in field of view, black
 # borders, brightness and colour between images. These motivate the crop + Ben Graham
-# preprocessing in Phase 2.
+# preprocessing (`src/preprocess.py`).
 
 # %%
 N_PER = 4
@@ -252,7 +252,7 @@ print("saved", RESULTS / "eda_summary.json")
 #
 # A 15% test split holds only about 29 Severe images (15% of 193), so per-class Severe metrics will have wide confidence intervals.
 #
-# **Image sizes.** There are 17 distinct resolutions. Width ranges from 474 to 4,288 px (median 2,144) and height from 358 to 2,848 px (median 1,536); the median file is 1.9 MB. Everything is resized to 384 × 384 in Phase 2. Images also differ visibly in field of view, black borders, brightness and colour (sample grid), which motivates the retina crop + Ben Graham preprocessing.
+# **Image sizes.** There are 17 distinct resolutions. Width ranges from 474 to 4,288 px (median 2,144) and height from 358 to 2,848 px (median 1,536); the median file is 1.9 MB. Everything is resized to 384 × 384 during preprocessing. Images also differ visibly in field of view, black borders, brightness and colour (sample grid), which motivates the retina crop + Ben Graham preprocessing.
 #
 # **Important: resolution is strongly associated with grade (possible shortcut).** Cramér's V between resolution group and grade is **0.47** (χ² = 3,243, 32 dof, p ≈ 0). Three resolutions are almost entirely grade 0: 1050×1050 (n = 974, 92% grade 0), 2048×1536 (n = 351, 100%) and 819×614 (n = 287, 97%). Together they make up 1,612 images (44% of the data). Other resolutions contain almost no grade-0 images: 3216×2136 (0%), 3388×2588 (0%), 1504×1000 (0%). Resolution most likely stands for the camera or clinic, so a CNN could partly learn "which camera" (border shape, colour cast, sharpness after resizing) instead of "which lesions". This does not invalidate APTOS results, but it does mean that:
 # 1. a random or group-aware split does **not** remove the confound, because the test split has the same camera/grade mix, so test scores may be optimistic;

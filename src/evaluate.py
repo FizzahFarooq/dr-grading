@@ -1,4 +1,4 @@
-"""Metrics and figures (PROJECT_SPEC Section 13, course scope).
+"""Metrics and figures.
 
 QWK (primary), accuracy, macro-F1, per-class precision/recall, confusion matrix
 (counts + row-normalised), and the clinical binary task: referable DR
@@ -135,7 +135,7 @@ def plot_roc(y: np.ndarray, score: np.ndarray, auc: float, title: str, out: Path
 
 
 def plot_curves(hist, title: str, out: Path) -> None:
-    """Loss and QWK vs epoch, train vs val (learning-curve diagnosis, Unit 2)."""
+    """Loss and QWK vs epoch, train vs val (learning-curve diagnosis)."""
     plt = _plt()
     fig, axes = plt.subplots(1, 2, figsize=(10, 3.6))
     for ax, key, name in [(axes[0], "loss", "Loss"), (axes[1], "qwk", "QWK")]:

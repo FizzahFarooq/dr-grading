@@ -1,4 +1,4 @@
-"""Dataset, augmentations and DataLoaders (PROJECT_SPEC Section 7).
+"""Dataset, augmentations and DataLoaders.
 
 Images come from the preprocessed cache (`<processed_dir>/384` with Ben Graham,
 or `384_raw` without). Augmentations are geometric + mild brightness/contrast
@@ -31,8 +31,8 @@ def train_transforms() -> A.Compose:
         # The retina is round, so any rotation is a plausible new view.
         A.Rotate(limit=180, p=0.7, border_mode=cv2.BORDER_CONSTANT, fill=0),
         A.RandomBrightnessContrast(brightness_limit=0.15, contrast_limit=0.15, p=0.5),
-        # Spec's ShiftScaleRotate(shift 0.05, scale 0.1, rotate 0); Affine is its
-        # non-deprecated equivalent in albumentations 2.x.
+        # Small shift and zoom (rotation is handled above). Affine replaces
+        # ShiftScaleRotate, which is deprecated in albumentations 2.x.
         A.Affine(translate_percent=(-0.05, 0.05), scale=(0.9, 1.1), rotate=0, p=0.3,
                  border_mode=cv2.BORDER_CONSTANT, fill=0),
         A.Normalize(mean=IMAGENET_MEAN, std=IMAGENET_STD),
